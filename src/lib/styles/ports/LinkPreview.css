@@ -1,0 +1,37 @@
+/*
+ * GPUI ports for the `link-preview` family (overlay lane). Everything else the flat LinkPreview component
+ * composes is already vendored under src/lib/styles/: the row/box + ta-l + lh15 + min0 layout set, the pad-*
+ * and gap-* steps, the shape presets, the h-* heights (the card actor's avatar), the text-* sizes and
+ * colours, .font-mono (the DOM demos' meta row), .truncate, .border / .border-subtle, .bg-overlay,
+ * .bg-panel, .pointer, .weight-500/600, .link (the DOM trigger's data-variant="link" ink) and the width-*
+ * rungs ported once for the overlay lanes in ports/Tooltip.css. Nothing here touches a shared sheet; each
+ * rule names the canonical rule it ports. Folded into the entry sheet at the wave close.
+ */
+
+/* Canonical `LinkPreview.Content` surface recipe: `.elevated` (fractalstyler border-elevation-focus.css)
+   is a `color-mix`n fill + `box-shadow` elevation + hairline border in one rule, none of which GPUI parses.
+   The card is the same floating surface the popover family uses and theme.css already carries that triple
+   mode-aware in sRGB (`--popover-surface` / `--popover-border` / `--popover-ink`), so the inner card div
+   reads those — the same resolution ports/HoverCard.css reaches for the identical canonical recipe. An
+   explicit `panelSurface` (`overlayed` / `paneled` / `glass`) replaces this class with flat vendored fills. */
+.fsui-linkpreview-panel {
+  background-color: var(--popover-surface);
+  border: 1px solid var(--popover-border);
+  color: var(--popover-ink);
+}
+
+/* Canonical card behaviour vs the primitive it rides on: the preview is built on gpuix-fractalsvelte's
+   `Tooltip` primitive, whose own `.tip` box (src/components/Tooltip.svelte) sets `white-space: nowrap` and
+   `user-select: none` because a default tooltip is one unselectable line. A link preview is a reading
+   surface — it wraps under its width rung and its text is selectable — so the component puts this next to
+   the rung to beat the inherited values. */
+.fsui-linkpreview-wrap {
+  white-space: normal;
+  user-select: text;
+}
+
+/* Canonical `LinkPreview.Arrow` (a 12x6 svg polygon filled by `textColor`): unportable, so nothing here
+   draws it — the caret has to sit outside the card box pointing back at the trigger, and the only box the
+   primitive exposes is the tip itself (`anchored` owns the placement, so the component cannot add a sibling
+   to it). Same finding as ports/Tooltip.css and ports/HoverCard.css. `LinkPreview.Portal` needs no rule
+   either: the anchored layer IS the portal. */

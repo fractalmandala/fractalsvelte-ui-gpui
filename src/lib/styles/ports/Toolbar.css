@@ -1,0 +1,26 @@
+/*
+ * GPUI port of the canonical Toolbar lane. Everything the flat Toolbar
+ * component uses is already vendored (row/box/wrap, wmax, border /
+ * border-subtle / bg-surface / bg-panel / bg-overlay / bg-none as the
+ * surface recipes — the canonical .elevated/.paneled/.glass box-shadow and
+ * color-mix degrade away, the pad/gap/px steps, h-* sizes, shape presets,
+ * text-* sizes
+ * and colours, .btn-icon, .selected pressed fills, .disabled). The only flat
+ * rules needed are the toolbar separator lines: the canonical separator
+ * element is stretched by flex align-self, which GPUI has no field for, so
+ * the lines carry fixed geometry here (colours only via var(--token)).
+ */
+
+/* Vertical separator inside a horizontal toolbar — canonical stretched
+   `.bl` edge, flattened to a fixed 20px-tall rule. */
+.fsui-toolbar-sep-v {
+  height: 20px;
+  border-left: 1px solid var(--border);
+}
+
+/* Horizontal separator inside a vertical toolbar — canonical stretched
+   `.bt` edge; % is legal on width, so this one needs no fixed size. */
+.fsui-toolbar-sep-h {
+  width: 100%;
+  border-top: 1px solid var(--border);
+}

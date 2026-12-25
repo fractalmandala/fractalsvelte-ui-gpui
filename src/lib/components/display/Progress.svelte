@@ -1,4 +1,4 @@
-<!-- @component A progress bar, determinate or indeterminate, with optional value label. Ported from ../fractalsvelte-ui display/Progress.svelte — the SVG track becomes two boxes; GPUI takes % on width, so the fill needs no measuring. -->
+<!-- @component A progress bar, determinate or indeterminate, with optional value label; the fill rides a percentage width, so it needs no measuring. Degrades: `indeterminate` is a frozen 30% stub — with no transitions or keyframes the canonical sweep never animates; the DOM `shape` preset, `min`, custom-indicator `children` and `ref`/`child` are not ported; the fill colour rides an inline `var(--token)` (no bg-* utility); a vertical bar is a fixed 160px tall. -->
 <script lang="ts">
 	import type { Size, MessageText, TextSize } from '../../types.ts';
 
@@ -32,14 +32,16 @@
 	const fraction = $derived(indeterminate ? 0 : Math.min(1, Math.max(0, value / (max || 100))));
 
 	// The canonical track is an SVG whose thickness rides em; here it rides the
-	// text size in px, and the ink rides the tone text classes.
+	// type scale in px, and the fill is painted from the tone's colour token.
 	const THICK: Record<Size, number> = {
 		'h-xs': 3, 'h-sm': 4, 'h-md': 6, 'h-bs': 8, 'h-lg': 12, 'h-xl': 16
 	};
 	const thick = $derived(THICK[size]);
 	const vertical = $derived(direction === 'vertical');
 	const fill = $derived(indeterminate ? 30 : fraction * 100);
-	const ink = $derived(tone ? tone.replace('text-', 'bg-') : 'bg-theme');
+	// GPUI paints a box through its background and the vendored sheets carry no
+	// bg-success/bg-warning/bg-danger utility, so the fill rides an inline var() on its token.
+	const barVar = $derived(tone ? tone.replace('text-', '') : 'theme-color');
 
 	const trackStyle = $derived(
 		vertical
@@ -62,7 +64,7 @@
 			{/if}
 		</div>
 	{/if}
-	<div role="progressbar" aria-valuenow={indeterminate ? undefined : Math.round(fraction * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={label} class="{ink} fsui-track {vertical ? 'row' : ''}" style="opacity: 0.15; {trackStyle}">
-		<div class="{ink}" style="opacity: 1; {fillStyle}"></div>
+	<div role="progressbar" aria-valuenow={indeterminate ? undefined : Math.round(fraction * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={label} class="fsui-track {vertical ? 'row' : ''}" style="opacity: 0.15; background-color: var(--{barVar}, #d84a00); {trackStyle}">
+		<div style="opacity: 1; background-color: var(--{barVar}, #d84a00); {fillStyle}"></div>
 	</div>
 </div>

@@ -1,4 +1,4 @@
-<!-- @component Polymorphic typography primitive supporting tone colors, weights, and truncation. Ported from ../fractalsvelte-ui typography/Text.svelte — GPUI has no semantic tags, so every render is a `<text>` element. -->
+<!-- @component Polymorphic typography primitive supporting tone colors, weights, and truncation. Ported from ../fractalsvelte-ui text/TextRoot.svelte. Degrades: `as` (span/p/div/small), `textColor` and `ref` are not props here at all — GPUI has no inline text nodes, so every run is its own `<text>` element and cannot sit inside a surrounding paragraph; the four message tones land as the flat `text-info/success/warning/danger` classes instead of the DOM recipes. `truncate` does work: whiteSpace, overflow and textOverflow all survive the renderer. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { TextSize, Weight } from '../../types.ts';
@@ -44,6 +44,7 @@
 
 <text
 	class="lh16 {toneMap[tone]} {textsize} {weight ?? ''} {mono ? 'font-mono' : ''} {truncate ? 'truncate' : ''} {className}"
+	hitbox={onclick ? 'self' : undefined}
 	onclick={onclick}
 >
 	{@render children?.()}

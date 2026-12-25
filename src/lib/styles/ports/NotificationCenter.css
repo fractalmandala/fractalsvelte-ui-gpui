@@ -1,0 +1,59 @@
+/*
+ * GPUI ports for the `notification-center` family (overlay lane). Everything else the flat component
+ * composes is already vendored under src/lib/styles/: the row/box + ta-l/ta-c + lh15 layout pair, the
+ * pad / gap / px / py / pt / pl steps, the shape presets, the h-* heights, the text-* sizes and
+ * colours, .pointer, .weight-600, .truncate, .tabular-nums, .grow/.shrink-0/.min0/.wfull, .btn-icon,
+ * .ghost/.bg-button/.bg-panel/.bg-overlay/.border/.border-subtle/.bt-sub/.bb-sub/.state-hover/.link,
+ * the button variant fills, and the width-* rungs ported once for the overlay lanes in
+ * ports/Tooltip.css. Nothing here touches a shared sheet; each rule names the canonical rule it ports.
+ * Folded into the entry sheet at the wave close.
+ */
+
+/* Canonical `Popover.Content`/`Panel` surface = the `.elevated` rung (fractalstyler
+   border-elevation-focus.css): a `color-mix`n fill + `box-shadow` elevation + hairline border in one rule,
+   none of which GPUI parses. Only the result is needed — an opaque floating card with a quiet edge and its
+   own ink — and theme.css already carries that triple mode-aware in sRGB. Same port as
+   ports/Popover.css / ports/HoverCard.css, under this family's own name so the lane does not depend on
+   another sheet folding. An explicit `panelSurface` (overlayed / paneled / glass) replaces this class. */
+.fsui-nc-panel {
+  background-color: var(--popover-surface, #ffffff);
+  border: 1px solid var(--popover-border, #e6e0de);
+  color: var(--popover-ink, #16100e);
+}
+
+/* Canonical unread marker `span.dot text-theme` (fractalstyler component-props.css):
+   `.dot { flex: none; width: 0.25em; height: 0.25em; border-radius: var(--radius-full);
+   background-color: currentColor }`. GPUI has no `em` (AGENTS.md: px geometry is inline/flat-class work,
+   computed from the type scale), the `.dot` rule is not vendored in this package at all, and
+   `--radius-full` is undefined because theme.css is generated from the colour tokens only — so the rung is
+   a flat px class whose colour is the theme fill it was drawing from `text-theme`. */
+.fsui-nc-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: var(--theme-color, #d84a00);
+}
+
+/* Canonical unread badge `span.badge round text-xs bg-theme text-inverse` (fractalstyler
+   component-props.css / shapes-sizes.css). `.badge` is vendored (inline padding, weight, nowrap); `.round`
+   is `border-radius: var(--radius-full)`, and that var is undefined here exactly as above, so the pill
+   radius is flat px. The `min-width` + centring closes the family's own documented gap
+   (comments.md "FRACTALSTYLER GAP": no single-digit min-width utility, so the badge is narrower at 1 than
+   at 9) — on GPUI a whitespace-free single digit would otherwise collapse, since a text run with no
+   padding-determined box has no width of its own. */
+.fsui-nc-badge {
+  border-radius: 999px;
+  min-width: 18px;
+  text-align: center;
+}
+
+/* Canonical `Panel` frame `max-h-* scroll-y scroll-thin overflow-hidden`
+   (notificationMaxHeightClass, fractalstyler shapes-sizes.css): intentionally NOT ported as a class. The
+   `--measure-*` rungs are absent from the generated theme and GPUI sizes a scroll viewport in px, so the
+   component writes the rung as inline `max-height` + the renderer's own scroll channel on the list box —
+   the forms/Listbox.svelte + forms/Autocomplete.svelte precedent. Likewise unported on purpose: the group
+   heading's `tt-u` + `ls-wide-lg` (GPUI shapes no uppercase or letter-spacing — navigation/Breadcrumb.svelte
+   precedent), the heading rule's `bb-dash` (dashed borders are not shaped, `bb-sub` stands in), and
+   `focus-ring`/`press`/`select-none`/`spring spring-snappy`/`shad-*`/`z-modal` (no focus or active
+   pseudo-state, no transitions, no box-shadow, and the anchored layer owns its stacking). */

@@ -3,6 +3,20 @@
 	"version": "0.2.0",
 	"description": "Fractalsvelte UI components for GPUI via gpuix-fractalsvelte: the canonical class-token stylesheet served through the renderer's stylesheet loader, components re-landed for GPUI's element set.",
 	"type": "module",
+	"scripts": {
+		"theme": "node scripts/derive-theme-css.mjs",
+		"lockstep": "node scripts/lockstep.mjs --complete",
+		"verify": "node scripts/verify-all.mjs",
+		"verify:complete": "node scripts/verify-all.mjs --complete",
+		"gallery": "node ../gpuix-fractalsvelte/bin/gpuix-fractalsvelte.js demo/gallery.ts",
+		"gallery:shots": "node ../gpuix-fractalsvelte/bin/gpuix-fractalsvelte.js demo/gallery-probe.ts",
+		"readme": "node scripts/readme-table.mjs",
+		"readme:check": "node scripts/readme-table.mjs --check",
+		"coverage": "node scripts/probe-coverage.mjs --strict",
+		"build": "node scripts/build-dist.mjs",
+		"prepack": "node scripts/build-dist.mjs",
+		"gate": "node scripts/lockstep.mjs --complete && node scripts/readme-table.mjs --check && node scripts/probe-coverage.mjs --strict && node scripts/verify-all.mjs && node scripts/build-dist.mjs"
+	},
 	"license": "MIT",
 	"author": "Fractalmandala",
 	"keywords": [
@@ -15,18 +29,27 @@
 		"design-system",
 		"design-tokens"
 	],
-	"svelte": "./src/lib/index.ts",
+	"svelte": "./dist/lib/index.js",
 	"types": "./src/lib/index.ts",
 	"exports": {
-		".": "./src/lib/index.ts",
-		"./css": "./src/lib/styles/index.css",
-		"./styles/*": "./src/lib/styles/*",
-		"./theme": "./src/lib/theme/theme.ts",
-		"./components/*": "./src/lib/components/*",
+		".": {
+			"types": "./src/lib/index.ts",
+			"default": "./dist/lib/index.js"
+		},
+		"./css": "./dist/lib/styles/index.css",
+		"./styles/*": "./dist/lib/styles/*",
+		"./theme": {
+			"types": "./src/lib/theme/theme.ts",
+			"default": "./dist/lib/theme/theme.js"
+		},
+		"./components/*": {
+			"types": "./src/lib/components/*",
+			"default": "./dist/lib/components/*"
+		},
 		"./package.json": "./package.json"
 	},
 	"peerDependencies": {
-		"gpuix-fractalsvelte": ">=0.5.0",
+		"@fractaldesign/gpuix-fractalsvelte": ">=0.5.0",
 		"svelte": "^5.0.0"
 	},
 	"devDependencies": {
@@ -43,10 +66,8 @@
 	},
 	"files": [
 		"src",
+		"dist",
 		"scripts",
-		"demo",
-		"README.md",
-		"AGENTS.md",
-		"!demo/*.png"
+		"README.md"
 	]
 }

@@ -1,0 +1,34 @@
+/*
+ * GPUI ports of canonical rules the RadioGroup family needs. The group root
+ * rides the already-vendored `.row` / `.box` / `.wrap` / `gap-*` / `.pointer` /
+ * `.disabled` / `.weight-500` / `.text-muted` utilities and the label pattern of
+ * core/Checkbox.svelte; what lives here is the flat equivalent of the canonical
+ * item recipe, which the DOM version expresses as button classes plus the
+ * data-variant axis and pseudo states GPUI never matches. Each rule names the
+ * canonical rule it ports. The circle's px geometry is inline in the component
+ * (GPUI has no em), read off the `--h-*` diameter ladder and `--space-xs` pad.
+ */
+
+/* Canonical RadioGroupItem element: `bare ... square round pad-xs` with
+   `bg-input` while unchecked, resting on the `outline` variant and switching to
+   `themed` when checked (radio-group/RadioGroupItem.svelte + component-props.css
+   `.outline` / `.themed`). Flattened to one class plus a `.checked` finish, the
+   same shape as `.fsui-check` in components-gpui.css. */
+.fsui-radio {
+  background-color: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-full, 9999px);
+}
+.fsui-radio.checked {
+  background-color: var(--theme-color);
+  border-color: var(--theme-color);
+}
+
+/* Canonical checked inner indicator: `block full round bg-white pointer-none`
+   — a white disc filling the padded content box (px computed inline in the
+   component: diameter - 2*--space-xs - 2*border). `bg-white` ports to the
+   fixed white token, same as `.fsui-switch-knob.checked`. */
+.fsui-radio-dot {
+  background-color: var(--white-fixed);
+  border-radius: var(--radius-full, 9999px);
+}

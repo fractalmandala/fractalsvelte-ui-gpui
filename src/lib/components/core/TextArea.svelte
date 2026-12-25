@@ -1,4 +1,4 @@
-<!-- @component A multi-line text input with label, helper or error text. Ported from ../fractalsvelte-ui forms/TextArea.svelte — no bind: (GPUI reports edits through onchange); rows set the native minrows. -->
+<!-- @component A multi-line text input with label, helper or error text. Ported from ../fractalsvelte-ui textarea/TextareaRoot.svelte — no bind: (GPUI reports edits through onchange); rows set the native minrows. Degrades: the box sizes through the host's `minRows`, not the DOM fixed visible-line count, and no `maxRows` is exposed; `aria-invalid` and the wrapper `id` never reach a GPUI node (attribute ceiling), so invalid state rides only the `is-invalid` class; the DOM `ref`, `textColor` and `fieldClass` overrides are dropped. -->
 <script lang="ts">
 	import type { Surface, Shape, Shadow, TextSize } from '../../types.ts';
 
@@ -32,7 +32,7 @@
 		surface = 'bg-input',
 		shape = 'modern',
 		shadow,
-		rows = 3,
+		rows = 4,
 		disabled = false,
 		readonly = false,
 		id,
@@ -62,8 +62,8 @@
 			id={areaId}
 			{value}
 			{placeholder}
-			minrows={rows}
-			{readonly}
+			minRows={rows}
+			readOnly={readonly}
 			{disabled}
 			aria-invalid={invalid || undefined}
 			class={areaClasses}

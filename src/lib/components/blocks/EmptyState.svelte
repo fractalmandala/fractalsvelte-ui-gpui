@@ -1,4 +1,4 @@
-<!-- @component Zero-state placeholder illustration with title, description, and action button slot. Ported from ../fractalsvelte-ui blocks/EmptyState.svelte — the icon tile is a drawn circle. -->
+<!-- @component Zero-state placeholder illustration with title, description, and action button slot; the icon tile is a drawn circle. Ported from ../fractalsvelte-ui empty-state/EmptyStateRoot.svelte. Degrades: the DOM sm/md/lg size ladder and the horizontal orientation are dropped — always a centred vertical stack with a fixed 40px icon circle and a free-form `padding` class string instead of size-driven pad/gap/media/title ladders; the `live` role="status" announcement, the `label`/role="group" region naming, the title heading `level` and the per-part ink overrides are not ported (`aria-hidden` on the tile does not reach a GPUI node). -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from '../core/Icon.svelte';

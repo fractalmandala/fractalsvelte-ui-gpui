@@ -1,0 +1,8 @@
+# instance of /wiki/types/project.type.yaml. Hand-written fields only (D010, D011).
+name: fractalvelte-ui-gpuix
+description: core components library for gpuix svelte
+status: wip
+category: [svelte]
+stack: [svelte, typescript, css]
+tool: [ide, explorer]
+gitUrl: https://github.com/fractalmandala/fractalsvelte-ui-gpuix

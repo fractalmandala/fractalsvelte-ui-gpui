@@ -1,0 +1,34 @@
+/*
+ * GPUI ports for the `hover-card` family (overlay lane). Everything else the flat HoverCard component
+ * composes is already vendored under src/lib/styles/: the row/box + ta-l + lh15 layout pair, the pad-*
+ * and gap-* steps, the shape presets, the h-* heights, the text-* sizes and colours, .pointer,
+ * .weight-500, .link (the DOM trigger's data-variant="link" ink), .btn-icon, .wfull and the width-*
+ * rungs ported once for the overlay lanes in ports/Tooltip.css. Nothing here touches a shared sheet;
+ * each rule names the canonical rule it ports. Folded into the entry sheet at the wave close.
+ */
+
+/* Canonical `HoverCard.Content` surface recipe: `.elevated` (fractalstyler
+   border-elevation-focus.css) is a `color-mix`n fill + `box-shadow` elevation + hairline border in one
+   rule, none of which GPUI parses. The card reads as the same floating surface the popover family uses,
+   and theme.css already carries that triple mode-aware in sRGB (`--popover-surface` /
+   `--popover-border` / `--popover-ink`), so the inner card div reads those. An explicit `panelSurface`
+   (`bg-overlay` & friends) replaces this class entirely. */
+.fsui-hovercard-panel {
+  background-color: var(--popover-surface);
+  border: 1px solid var(--popover-border);
+  color: var(--popover-ink);
+}
+
+/* Canonical card behaviour vs the primitive it rides on: the HoverCard is built on
+   gpuix-fractalsvelte's `Tooltip` primitive, whose own `.tip` box (src/components/Tooltip.svelte) sets
+   `white-space: nowrap` and `user-select: none` because a default tooltip is one unselectable line.
+   A hover card is a reading surface — it wraps under its width rung and its text is selectable — so the
+   component puts this next to the rung to beat the inherited values. */
+.fsui-hovercard-wrap {
+  white-space: normal;
+  user-select: text;
+}
+
+/* Canonical `HoverCard.Portal` (`to` / `disabled`): nothing to port — the primitive's anchored layer is
+   the portal, and it cannot be turned off. `HoverCard.Arrow`'s caret and `HoverCard.Close`'s Bits-driven
+   dismissal are likewise not drawable/not needed here; see the component's prop comments. */

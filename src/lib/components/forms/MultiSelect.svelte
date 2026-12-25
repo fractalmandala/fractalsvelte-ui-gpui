@@ -91,7 +91,7 @@
 				role="combobox"
 				aria-expanded={open}
 				onclick={() => !disabled && (open = !open)}
-				style="cursor: pointer; background-color: {surface ? `var(--${surface})` : 'transparent'}; display: flex; align-items: center; min-width: 200px; padding-inline: var(--space-bs, 16px);"
+				style="cursor: pointer; background-color: {surface ? `var(--${surface}, transparent)` : 'transparent'}; display: flex; align-items: center; min-width: 200px; padding-inline: var(--space-bs, 16px);"
 			>
 				<text class="grow {summary ? '' : 'text-muted'}" style="text-align: left; white-space: nowrap;">
 					{summary ?? placeholder}

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Stack, Container, Grid, ClickableCard, SelectableCard, Blockquote, Code, Collapsible, AlertDialog, Combobox, CommandPalette, CopyButton, FileUpload, PinInput, ColorPicker, Fader, RotaryDial, XYPad, EmptyState, FeatureGrid, ChatBubble, Waveform, Carousel, Video, Canvas, FlowCanvas, BeforeAfter, Button, Divider, type SelectOption, type CommandItem } from '../src/lib/index.ts';
+	import { Stack, Container, Grid, ClickableCard, SelectableCard, Blockquote, Code, Collapsible, AlertDialog, Combobox, Command, CopyButton, FileUpload, PinInput, ColorPicker, Fader, RotaryDial, XYPad, EmptyState, FeatureGrid, ChatBubble, Waveform, Carousel, Video, Canvas, Flow, BeforeAfter, Button, Separator, type SelectOption, type CommandItem } from '../src/lib/index.ts';
 	import { klPenSparkles, klRocket, klShield } from '../src/lib/icons/keylinestroke.ts';
 
 	let dialog = $state(false);
@@ -58,12 +58,12 @@
 			/>
 			<CopyButton text="hello gpui" />
 			<Button size="h-sm" variant="secondary" onclick={() => (palette = true)}>Commands</Button>
-			<CommandPalette bind:open={palette} {groups} />
+			<Command bind:open={palette} {groups} />
 			<Code>let x = 1;</Code>
 			<PinInput bind:value={pin} length={4} label="PIN" />
 		</Stack>
 
-		<Divider label="Forms" />
+		<Separator label="Forms" />
 		<Stack direction="row" gap="lg" wrap>
 			<Combobox bind:value={combo} options={copts} label="Combobox" />
 			<ColorPicker bind:value={color} />
@@ -72,7 +72,7 @@
 			<XYPad bind:x={xy.x} bind:y={xy.y} label="XY" length={140} />
 		</Stack>
 
-		<Divider label="Media" />
+		<Separator label="Media" />
 		<Stack direction="row" gap="lg" wrap>
 			<Waveform bind:progress={wave} peaks={wavePeaks} duration={90} />
 			<Carousel items={[1, 2, 3]} bind:index={slide} label="Slides" />
@@ -82,7 +82,7 @@
 			</BeforeAfter>
 		</Stack>
 
-		<Divider label="Blocks" />
+		<Separator label="Blocks" />
 		<Stack direction="row" gap="lg" wrap>
 			<ChatBubble role="user" message="hey" timestamp="9:41" status="read" avatarFallback="AP" />
 			<ChatBubble role="assistant" message={chat} timestamp="9:42" avatarFallback="AI" />
@@ -97,9 +97,9 @@
 		<Canvas ratio="frame-4-3" label="paint">
 			<div style="display: flex; align-items: center; justify-content: center; height: 100%;"><text class="text-sm text-muted">svg / image surface</text></div>
 		</Canvas>
-		<FlowCanvas />
+		<Flow />
 
-		<Divider label="Text & layout" />
+		<Separator label="Text & layout" />
 		<Blockquote quote="Everything is a class you can read." author="The stylesheet" citation="component-props.css" />
 		<Collapsible bind:open={collapse} title="More detail" size="h-md">
 			<div style="padding: 12px;"><text class="text-sm text-secondary lh15">The body mounts when open.</text></div>

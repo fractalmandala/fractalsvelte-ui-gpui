@@ -1,18 +1,13 @@
-<!-- @component A select menu with option groups. Ported from ../fractalsvelte-ui core/Select.svelte — GPUI has no native <select>, so every select is the fork's `<Popover>` listbox over a trigger; filtering and keyboard roving are not implemented (the list is buttons). -->
+<!-- @component A select menu with option groups. Ported from ../fractalsvelte-ui select/SelectRoot.svelte — GPUI has no native <select>, so every select is the fork's `<Popover>` listbox over a trigger; filtering and keyboard roving are not implemented (the list is buttons). Divergence: the clearable field renders the trigger `<button>` and the clear `<button>` as SIBLINGS inside a non-clickable field-look div — GPUI fires a background-less clickable child along with its clickable parent (no bubbling, but paired firing per the renderer's hit-testing rule), so a clear button nested in the trigger would also toggle the popover. Degrades: `searchable`/`searchPlaceholder` are accepted and inert — the popover list has no filter input; options are plain buttons (no ArrowKey roving, no closed-trigger typeahead, Escape-only close through the Popover primitive); the panel is a fixed 200px-min-width scrollable layer that never measures the trigger; the DOM `type='multiple'`, `allowDeselect`, `loop`, `onOpenChange`, `Select.Value` formatters and every `ref` are dropped; the root `id` never reaches a node (attribute ceiling). -->
 <script lang="ts" module>
-	export interface SelectOption {
-		value: string | number;
-		label: string;
-		disabled?: boolean;
-		group?: string;
-	}
+	export type { SelectOption } from '../../types.ts';
 </script>
 
 <script lang="ts">
 	import Popover from '@fractaldesign/gpuix-fractalsvelte/components/Popover.svelte';
 	import Icon from './Icon.svelte';
 	import { klChevronDown, klCheck } from '../../icons/keylinestroke.ts';
-	import type { Variant, Surface, Size, Shape, Shadow, TextSize } from '../../types.ts';
+	import type { Variant, Surface, Size, Shape, Shadow, TextSize, SelectOption } from '../../types.ts';
 	import { getFieldLook } from '../forms/field-context.ts';
 	import CloseButton from '../actions/CloseButton.svelte';
 
@@ -101,23 +96,33 @@
 	{#if description}<text class="text-sm text-muted lh15">{description}</text>{/if}
 	<Popover bind:open onclose={() => (open = false)} testid={uid ? `${uid}-select` : 'select'}>
 		{#snippet children()}
-			<button
+			<!-- The field look sits on a non-clickable wrapper div: GPUI fires a clickable child with no
+			     background ALONG WITH its clickable parent (starter/AGENTS.md hit-testing rule), so a clear
+			     button nested inside the trigger `<button>` used to toggle the popover on every clear.
+			     Trigger and clear are siblings now; only the trigger toggles. -->
+			<div
 				class="select {variant ?? ''} {size} {shape} {invalid ? 'is-invalid' : ''} {disabled ? 'disabled' : ''} row ycenter gap-sm {textsize}"
-				tabindex={disabled ? undefined : 0}
-				role="combobox"
-				aria-expanded={open}
-				onclick={() => !disabled && (open = !open)}
-				style="cursor: pointer; background-color: {surface ? `var(--${surface})` : 'transparent'}; display: flex; align-items: center; min-width: 200px; padding-inline: var(--space-bs, 16px);"
+				style="cursor: pointer; background-color: {surface ? `var(--${surface}, transparent)` : 'transparent'}; display: flex; align-items: center; min-width: 200px; padding-inline: var(--space-bs, 16px);"
 			>
-				<text class="grow {selected ? '' : 'text-muted'}" style="text-align: left; white-space: nowrap;">
-					{selected?.label ?? placeholder}
-				</text>
+				<button
+					class="grow"
+					tabindex={disabled ? undefined : 0}
+					role="combobox"
+					aria-expanded={open}
+					onclick={() => !disabled && (open = !open)}
+					style="cursor: pointer; background-color: transparent; display: flex; align-items: center; gap: 8px; padding: 0; flex: 1 1 0; min-width: 0;"
+				>
+					<text class="grow {selected ? '' : 'text-muted'}" style="text-align: left; white-space: nowrap;">
+						{selected?.label ?? placeholder}
+					</text>
+					{#if !canClear}
+						<Icon icon={klChevronDown} size={14} />
+					{/if}
+				</button>
 				{#if canClear}
 					<CloseButton label="Clear selection" size="h-sm" onclick={clear} />
-				{:else}
-					<Icon icon={klChevronDown} size={14} />
 				{/if}
-			</button>
+			</div>
 		{/snippet}
 		{#snippet content()}
 			<div class="box gap-xs pad-xs bg-overlay border modern" style="min-width: 200px; max-height: 320px; overflow: scroll; scrollbar-color: var(--border-strong, #aeaeae);">

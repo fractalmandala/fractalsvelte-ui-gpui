@@ -1,4 +1,4 @@
-<!-- @component A compact status dot indicator with optional pulsing animation and status variants. Ported from ../fractalsvelte-ui display/Dot.svelte — the ping and the dot are one svg source string (GPUI's svg takes raw markup, and the colour is the inherited text colour). -->
+<!-- @component A compact status dot indicator with optional pulsing animation and status variants. Ported from ../fractalsvelte-ui status/StatusDot.svelte — the ping and the dot are one svg source string (GPUI's svg takes raw markup, and the colour is the inherited text colour). -->
 <script lang="ts">
 	import type { Variant, Message } from '../../types.ts';
 

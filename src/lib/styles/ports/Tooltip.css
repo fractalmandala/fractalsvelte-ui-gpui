@@ -1,0 +1,36 @@
+/*
+ * GPUI ports for the `tooltip` family (overlay pilot). Nothing here touches a shared sheet: the
+ * canonical classes the tip composes (`.lh12`, `.ta-l`, `.px-sm`, `.py-xs`, `.mincurved`, `.text-xs`,
+ * the `bg-*` surfaces) are already vendored under src/lib/styles/. These are only the rules the
+ * canonical sheets express in a form GPUI has no field for, each naming the rule it ports.
+ * Folded into the entry sheet by the orchestrator at the wave close.
+ */
+
+/* Canonical `.width-xs { width: 100%; max-width: var(--measure-xs) }` (fractalstyler
+   shapes-sizes.css). Flat port: `--measure-*` is not in the generated theme (theme.css is
+   derived from the colour tokens only), and `width: 100%` cannot work — the tip hangs from a 0x0
+   dot inside the primitive's anchored layer, so a percentage would resolve against nothing. The
+   clamp alone is what a multi-line tooltip needs, so the rung stays a rem max-width (GPUI rem =
+   16px, same arithmetic as the canonical token). */
+.width-xs { max-width: 14rem; }
+.width-sm { max-width: 20rem; }
+.width-md { max-width: 28rem; }
+.width-bs { max-width: 32rem; }
+.width-lg { max-width: 36rem; }
+.width-xl { max-width: 48rem; }
+.width-2xl { max-width: 64rem; }
+.width-3xl { max-width: 80rem; }
+.width-4xl { max-width: 100rem; }
+
+/* Canonical multiline recipe: the floating layer is `.tip` in
+   gpuix-fractalsvelte/src/components/Tooltip.svelte, which sets `white-space: nowrap` because a
+   default tooltip is one line. A `width-*` rung only wraps once that clamp is released, so the
+   component adds this next to the rung. */
+.fsui-tooltip-wrap { white-space: normal; }
+
+/* Canonical `Tooltip.Arrow` (`[data-slot='tooltip-arrow']`, an svg polygon sized in px by the
+   `width`/`height` props and filled by the inferred `text-*` colour): unportable, so nothing here
+   draws it. The caret has to sit outside the bubble, pointing back at the trigger, and the only
+   box the primitive exposes is the bubble itself (`anchored` owns its placement and the component
+   cannot add a sibling to it). The `arrow`/`arrowWidth`/`arrowHeight`/`arrowTextColor` props are
+   accepted and render nothing rather than fake an inside-the-bubble triangle. */

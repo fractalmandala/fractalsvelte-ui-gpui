@@ -1,0 +1,30 @@
+/*
+ * GPUI ports of canonical rules the Toggle / ToggleGroup families need.
+ * New flat rules live here until the orchestrator folds them into the entry
+ * sheet; each rule names the canonical rule it ports. Everything else these
+ * components use (`.button`, variant `.selected` finishes, the `.info`,
+ * `.success`, `.warning`, `.danger` tone fills, height/shape/text/gap/pad
+ * utilities, `.disabled`, `.shrink-0`, `.row`, `.wrap`, `.box`) is already
+ * vendored.
+ */
+
+/* Canonical `.square` (containers.css: `aspect-ratio: 1`) — not vendored in the
+   GPUI sheets; iconOnly toggles carry it alongside their inline px width. */
+.square { aspect-ratio: 1; }
+
+/* Canonical `.neutral` tone fill (component-props.css) — dropped from the
+   vendored sheet because the canonical rule reads the single `--neutral` token
+   the derived sRGB palette does not carry; re-expressed on the neutral ramp. */
+.neutral {
+  background-color: var(--neutral-00);
+  border: 1px solid var(--neutral-25);
+  color: var(--neutral-100);
+}
+
+/* Canonical pressed finish for the neutral tone: the variant sheets express it
+   as `.x.selected`; GPUI takes the same two-class compound selector. */
+.neutral.selected {
+  background-color: var(--neutral-25);
+  border-color: var(--neutral-50);
+  color: var(--neutral-100);
+}

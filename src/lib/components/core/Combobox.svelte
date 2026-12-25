@@ -1,4 +1,4 @@
-<!-- @component Searchable combobox input with dropdown suggestions. Ported from ../fractalsvelte-ui core/Combobox.svelte — the suggestion list is the fork's `<Popover>` under the field; keyboard roving is dropped, choosing is a click. -->
+<!-- @component Searchable combobox input with dropdown suggestions. Ported from ../fractalsvelte-ui combobox/ComboboxRoot.svelte — the suggestion list is the fork's `<Popover>` under the field. Degrades: keyboard roving is dropped — no arrow/Home/End traversal, no typeahead and no Enter-to-choose (the DOM listbox carries both, combobox/api.md `loop`), choosing is a click on a row button; filtering is a plain label-substring test here, not the DOM's loop/wrap-aware matcher; the panel is a fixed 220px-min / 320px-max scroll box instead of field-width content with an `Arrow` and scroll buttons; focus stays in the input — the list never takes it and nothing returns to the field on close; Escape and outside-press are the Popover primitive's window-wide leg (gpuix-fractalsvelte Popover.svelte:59-64), shared with any modal under it; `shadow` accepted and inert (no box-shadow). -->
 <script lang="ts" module>
 	import type { SelectOption } from './Select.svelte';
 </script>
@@ -59,6 +59,9 @@
 	});
 
 	function choose(opt: SelectOption) {
+		// A disabled row is inert: the DOM Combobox ignores activation on disabled items (the
+		// forms/Autocomplete.svelte `choose` guard); only its `disabled` class painted before.
+		if (opt.disabled) return;
 		value = opt.value;
 		open = false;
 		query = '';

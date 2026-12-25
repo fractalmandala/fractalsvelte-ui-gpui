@@ -27,8 +27,23 @@ A component is done when: it mounts in `probe.ts` with no `dropped unsupported s
 node scripts/derive-theme-css.mjs
 ```
 
-Reads `../../fractalsvelte-ui/src/lib/styles/colors-themes.css` (the source of truth) and rewrites
-`src/lib/styles/theme.css`.
+Reads `../../fractalstyler/src/lib/styles/colors-themes.css` (the canonical colour tokens — the DOM
+library itself ships no CSS) and rewrites `src/lib/styles/theme.css`. The canonical tokens are
+parametric, e.g. `oklch(0.91 calc(var(--tint) * 0.6) var(--hue))`, so the script substitutes the
+`:root` recipe (`--hue`, `--chroma`, `--tint`) and evaluates the `calc()` before converting to sRGB.
+GPUI has no element-scoped custom properties, so a different theme pack means rerunning the script at
+that pack's hue/chroma/tint.
+
+## The gallery
+
+```bash
+npm run gallery                 # live window: rail of the nine groups, Dark button in the header
+npm run gallery:shots           # headless: asserts each group renders, writes demo/gallery/<group>.png
+```
+
+One page per component directory under `src/lib/components/`, in `demo/gallery/<group>.svelte`, all
+mounted by `demo/Gallery.svelte`. `npm run verify` runs every probe in `demo/` and reports which
+families a green probe of their own actually proves.
 
 ## Vendoring canonical CSS
 

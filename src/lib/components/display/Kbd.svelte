@@ -1,4 +1,4 @@
-<!-- @component A keyboard key, as an icon button or a static keycap for showing shortcuts. Ported from ../fractalsvelte-ui display/Kbd.svelte — GPUI has no `<span>`, so the static keycap is a box; text-transform is unsupported, so keycaps render their text as given. -->
+<!-- @component A keyboard key, as an icon button or a static keycap for showing shortcuts. Degrades: the DOM `surface`/`textColor`/`ref` rungs are not mirrored (this port adds the button/static duality and an icon-glyph prop instead); text-transform is unsupported, so keycap text renders exactly as given — no automatic upcasing; `<span>`/`<kbd>` do not exist: the static keycap is a div with a hardcoded px height table, the interactive one the renderer's `<button>` alias. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from '../core/Icon.svelte';

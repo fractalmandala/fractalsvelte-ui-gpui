@@ -1,4 +1,4 @@
-<!-- @component A single section that expands and collapses under a header. Ported from ../fractalsvelte-ui typography/Collapsible.svelte — the 0fr→1fr grid collapse has no GPUI equivalent, so the body mounts and unmounts with {#if}; the motion prop could animate the height. -->
+<!-- @component A single section that expands and collapses under a header. Ported from ../fractalsvelte-ui collapsible/ (Root + Trigger + Content). Degrades: the DOM's 0fr→1fr grid animation is gone — content mounts and unmounts with `{#if}`, so opening jumps and `onOpenChangeComplete` has no counterpart; the parts flatten into one component and drop their `gap`, `pad`, `tone`, `textColor`, `iconOnly`, `forceMount`, `ref` and `child` props. The trigger also defaults to `ghost`/`curved` where the DOM part defaults `outline`/`modern`, `shadow` is accepted and ignored (no box-shadow), and the `id`/`aria-controls` pairing never reaches a node. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from '../core/Icon.svelte';

@@ -1,4 +1,4 @@
-<!-- @component A quotation with author and citation. Ported from ../fractalsvelte-ui typography/Blockquote.svelte — GPUI has no <blockquote>/<cite>, so it is boxes and text with the same classes. -->
+<!-- @component A quotation with a leading glyph, an author and a citation, ruled down its left edge. Ported from ../fractalsvelte-ui blockquote/BlockquoteRoot.svelte. Degrades: there is no `blockquote`/`cite` element, so the quote is divs and `text` — the DOM root's `ref` prop is gone entirely, and the `aria-hidden` on the glyph column never reaches a GPUI node. `border-dashed` falls back to the solid left rule and `border-none` to no rule; `accent` rides flat `text-theme*` classes, not the DOM token. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from '../core/Icon.svelte';

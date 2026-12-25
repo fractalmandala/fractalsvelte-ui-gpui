@@ -1,4 +1,4 @@
-<!-- @component A button (a GPUI button: role button, tab stop, Enter and Space click it). Ported from ../fractalsvelte-ui core/Button.svelte — no href form, since GPUI has no links; disabled is a class, since GPUI has no :disabled. -->
+<!-- @component A button (a GPUI button: role button, tab stop, Enter and Space click it). Ported from ../fractalsvelte-ui button/ButtonRoot.svelte — no href form, since GPUI has no links; disabled is a class, since GPUI has no :disabled. Degrades: `shadow` is accepted and ignored (GPUI paints no box-shadow); the DOM root's `tone`, `pad`, `gap`, `textColor`, `iconOnly`, `pending`/promise-locked clicks and `ref` are dropped, and `Button.Group` has no counterpart in this file; `type` rides the button alias, but GPUI has no native form submit/reset semantics behind it. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Variant, Size, Shape, Shadow, TextSize } from '../../types.ts';

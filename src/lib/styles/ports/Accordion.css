@@ -1,0 +1,27 @@
+/*
+ * GPUI-specific ports of the canonical accordion classes. The canonical sheets
+ * express the open/close behaviour with constructs GPUI has no field for (the
+ * `>` combinator, `0fr`/`1fr` grid rows and a transition), so the flat
+ * equivalents the component needs live here. Every other class the accordion
+ * uses (.box, .row, .wfull, .bb-sub, .pad-md, .px-md, .pb-md, .gap-*, .ghost,
+ * .min0, .focus-ring, .border-none, .pointer, .shrink-0, .weight-500, .ta-l,
+ * text/surface utilities) is already a flat rule in the vendored layers imported
+ * by index.css. Imported by demo/accordion-probe.ts; the orchestrator folds it
+ * into the entry sheet at the wave close.
+ */
+
+/* Canonical `.collapse > * { min-height: 0; overflow: hidden }` (components.css).
+   The child combinator never reaches GPUI, so the panel body carries its own
+   min-size and clipping. `.collapse` itself — `display: grid` with rows animated
+   0fr -> 1fr — has no GPUI equivalent (no transitions, no fr rows), so the open
+   The open state is expressed by mounting the panel with {#if}: the collapse
+   animation degrades to an instant show, and nothing beyond this rule needs
+   porting. Likewise the DOM trigger's `.caret` chevron wrapper (Fractalstyler
+   motion-animation.css, a spring `rotate` on the open state, and not vendored in
+   this package) has no GPUI transition to ride on, so the component swaps the
+   chevron icon instead — the house idiom from typography/Collapsible.svelte. */
+.fsui-accordion-body {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}

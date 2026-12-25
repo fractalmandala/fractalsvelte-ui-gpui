@@ -1,4 +1,4 @@
-<!-- @component The modal shell shared by Dialog, Drawer and CommandPalette. Ported from ../fractalsvelte-ui core/Modal.svelte — GPUI has no `<dialog>`, so the shell is the fork's `<Portal>` layer: a scrim that blocks the page, the panel on top of it, and Escape through on_window_key. -->
+<!-- @component The modal shell shared by Dialog, Drawer and Command. Ported from ../fractalsvelte-ui core/Modal.svelte — GPUI has no `<dialog>`, so the shell is the fork's `<Portal>` layer: a scrim that blocks the page, the panel on top of it, and Escape through on_window_key. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Portal from '@fractaldesign/gpuix-fractalsvelte/components/Portal.svelte';
@@ -32,7 +32,7 @@
 	}
 
 	let {
-		open = false,
+		open = $bindable(false),
 		placement = 'center',
 		closeOnBackdrop = true,
 		closeOnEscape = true,

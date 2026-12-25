@@ -1,4 +1,4 @@
-<!-- @component A row of single-character boxes for entering a PIN or one-time code. Ported from ../fractalsvelte-ui forms/PinInput.svelte — GPUI has no per-cell inputs that hand focus to the next, so it is ONE input whose value is spread across the drawn cells; the whole code edits in place. -->
+<!-- @component A row of single-character boxes for entering a PIN or one-time code. Ported from ../fractalsvelte-ui pin-input/PinInputRoot.svelte — GPUI has no per-cell inputs that hand focus to the next, so it is ONE input whose value is spread across the drawn cells; the whole code edits in place. The earlier `onchchange` prop was a doubled-letter typo of the canonical `onValueChange` (fractalsvelte-ui pin-input/api.md); `onchchange` is still accepted as a deprecated alias so pre-fix callers keep working. Degrades: bits' per-cell input model — the active-cell border, the fake blinking caret (CSS animation, which GPUI has no keyframes for), cell-to-cell arrow movement, Backspace walking back a cell, and paste distributing across cells (GPUI has no clipboard event) — collapses into ONE invisible full-width input over drawn cells: the whole code edits in place and no individual cell is focusable or clickable; `inputmode`, `pattern`, `textalign` and `pasteTransformer` have no GPUI input counterpart (no type attribute on GPUI inputs); `mask` draws literal bullets as a visual stand-in for a native password mask; the DOM `ref`/`inputRef` element handles are dropped. -->
 <script lang="ts">
 	import type { Size, TextSize, Shape } from '../../types.ts';
 
@@ -16,6 +16,8 @@
 		autofocus?: boolean;
 		textsize?: TextSize;
 		oncomplete?: (value: string) => void;
+		onValueChange?: (value: string) => void;
+		/** Deprecated misspelled alias of `onValueChange` (this port's original typo); use `onValueChange`. */
 		onchchange?: (value: string) => void;
 		class?: string;
 	}
@@ -34,6 +36,7 @@
 		autofocus = false,
 		textsize = 'text-md',
 		oncomplete,
+		onValueChange,
 		onchchange,
 		class: className = ''
 	}: Props = $props();
@@ -50,7 +53,7 @@
 	function commit(next: string) {
 		let clean = next.split('').filter((ch) => (type === 'numeric' ? /^\d$/.test(ch) : true)).slice(0, length).join('');
 		value = clean;
-		onchchange?.(value);
+		(onValueChange ?? onchchange)?.(value);
 		if (filled && clean.length === length) oncomplete?.(value);
 	}
 </script>

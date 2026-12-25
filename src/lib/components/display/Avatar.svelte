@@ -1,4 +1,4 @@
-<!-- @component A user image, or initials fallback, with optional status dot. Ported from ../fractalsvelte-ui display/Avatar.svelte — the SVG avatar becomes boxes: a `<img>` when there is a src (GPUI fetches paths and URLs), initials over a fill otherwise, and a drawn status dot pinned to the corner. -->
+<!-- @component A user image, or initials fallback, with optional status dot: a `<img>` when there is a src (GPUI fetches paths and URLs), initials over a fill otherwise, and a drawn dot pinned to the corner. Degrades: the DOM loading machine cannot exist — GPUI's `<img>` reports no load/error events, so `loadingStatus`, `delayMs` and `onLoadingStatusChange` are not ported and a broken `src` paints nothing instead of swapping to the fallback; `tone` and the h-2xl/h-3xl rungs are dropped (fixed px size table topping at 40); `ref`/`child` are dropped. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Size, Surface, TextSize } from '../../types.ts';
@@ -44,7 +44,7 @@
 		away: 'var(--warning, #f7c900)',
 		offline: 'var(--text-muted, #bcbfbc)'
 	};
-	const fill = $derived(surface ? `var(--${surface === 'bg-main' ? 'bg' : surface})` : 'var(--state-hover, rgba(0, 0, 0, 0.06))');
+	const fill = $derived(surface ? `var(--${surface === 'bg-main' ? 'bg' : surface}, transparent)` : 'var(--state-hover, rgba(0, 0, 0, 0.06))');
 </script>
 
 {#if !src && !initials && fallback}

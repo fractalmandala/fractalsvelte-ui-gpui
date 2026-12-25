@@ -1,4 +1,4 @@
-<!-- @component Polymorphic heading element with semantic level, text size scale, tracking, and weight. Ported from ../fractalsvelte-ui typography/Heading.svelte — GPUI has no heading tags and cannot letter-space, so every render is a `<text>` element and level 6 reads small, secondary and heavy instead of uppercase. -->
+<!-- @component Polymorphic heading element with semantic level, text size scale, tracking, and weight. Ported from ../fractalsvelte-ui heading/HeadingRoot.svelte. Degrades: GPUI has no h1-h6 tag and this file sets no `aria-level`, so `level` is decorative and the heading outline a screen reader navigates is gone; the DOM `tracking`, `textColor` and `ref` props are absent, since letter-spacing has no GPUI style field and the ink is pinned to `text-primary`. The size and weight scales match the DOM maps rung for rung. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { TextSize, Weight } from '../../types.ts';

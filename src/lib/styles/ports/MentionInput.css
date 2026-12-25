@@ -1,0 +1,28 @@
+/*
+ * GPUI ports for the `mention-input` family (forms lane). The rest of what the component composes is
+ * already vendored under src/lib/styles/ (row/box, ta-l + lh15, pad- and gap- steps, h-*
+ * heights, text-* rungs, .field/.input, .pointer, .weight-500, .truncate, .bg-panel, .disabled).
+ * Nothing here touches a shared sheet; each rule names the canonical rule it ports. Folded into the
+ * entry sheet by the orchestrator at the wave close.
+ */
+
+/* Canonical `MentionInput.Popup` panel: the DOM part paints `elevated` (color-mix fill +
+   box-shadow + hairline border) plus `.floating` (CSS anchor positioning with flip fallbacks) —
+   GPUI parses neither the mix/shadow nor position-try, and anchoring is owned by the fork's Popover
+   primitive. The card therefore reads the theme's mode-aware popover triple (theme.css
+   --popover-surface / --popover-border / --popover-ink), the same landing the popover lane chose;
+   the primitive's own panel box is neutralised through its `style` escape hatch so this class owns
+   the visible box. Kept under its own name so this lane does not depend on ports/Popover.css or
+   ports/Autocomplete.css being folded first. */
+.fsui-mention-panel {
+  background-color: var(--popover-surface, #111111);
+  border: 1px solid var(--popover-border, #404040);
+  color: var(--popover-ink, #ededed);
+}
+
+/* Canonical `MentionInputField` frame + control pair relies on `.field:has(...)` registry rules and
+   `data-text-size` mirroring; `:has` descendants are banned on GPUI, so the component paints the
+   rung classes (fieldSize/shape/textSize) directly on the frame/control — no extra rule needed here,
+   noted so the fold does not hunt for one. The `anim-in` entrance (transition) and the `at-pointer`
+   caret anchor (CSS anchor positioning) have no GPUI counterpart and are dropped, per the component
+   header. */

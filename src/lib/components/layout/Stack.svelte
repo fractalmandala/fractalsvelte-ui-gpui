@@ -1,4 +1,4 @@
-<!-- @component Flexible linear stack layout container with direction, gap, alignment, and wrap options. Ported from ../fractalsvelte-ui layout/Stack.svelte — it composes the canonical .row/.box + alignment classes verbatim; baseline alignment is dropped (GPUI has no baseline). -->
+<!-- @component Flexible linear stack layout container with direction, gap, alignment, and wrap options. Ported from ../fractalsvelte-ui stack/StackRoot.svelte, composing the canonical `.row`/`.box` + alignment classes verbatim. Degrades: the DOM root's `orientation` is spelled `direction` (`row`/`column`) and `pad`/`textSize` are `padding`/`textsize`, so those names differ from api.md; `align: 'baseline'` has no GPUI baseline and resolves to start, and `align: 'stretch'` emits no class — neither rung exists in the DOM ladder, and the DOM `ref` is absent. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Space, TextSize } from '../../types.ts';

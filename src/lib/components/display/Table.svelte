@@ -1,4 +1,4 @@
-<!-- @component Responsive data table supporting declarative columns and row sorting. Ported from ../fractalsvelte-ui display/Table.svelte — GPUI has no <table>, so rows are flex boxes carrying the .fsui-table-* classes in components-gpui.css; text-transform is unsupported, so header labels are uppercased in JS. -->
+<!-- @component A declarative data table drawn as flex rows — GPUI has no `<table>` element. Degrades: the DOM `colspan`/`rowspan`/`scope`/`selected`/`variant` markup semantics cannot exist (cells are equal-`grow` flex divs); `shadow` is accepted and inert (no box-shadow); header upcasing runs in JS because text-transform is unsupported; sorting is internal state — no controlled sort props; the sort arrow is a text glyph (↑/↓/↕). -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Column, Surface, Border, Shape, Shadow, TextSize } from '../../types.ts';
@@ -16,6 +16,13 @@
 		shadow?: Shadow;
 		textsize?: TextSize;
 		cell?: Snippet<[Record<string, unknown>, Column]>;
+		/**
+		 * Label override for one header cell. The DOM Table is built from hand-written
+		 * `Table.Head` markup, so a caller can put anything in a `th`; this declarative
+		 * port needs an explicit escape hatch for the same thing (Datatable's select-all
+		 * box). It replaces only the label text, so a sortable column keeps its sort button.
+		 */
+		headerLabel?: Snippet<[Column]>;
 		empty?: Snippet;
 		class?: string;
 	}
@@ -31,6 +38,7 @@
 		shadow,
 		textsize = 'text-md',
 		cell,
+		headerLabel,
 		empty,
 		class: className = ''
 	}: Props = $props();
@@ -68,9 +76,15 @@
 							style="display: flex; align-items: center; gap: 4px; padding: 0; cursor: pointer; background-color: transparent; color: var(--text-secondary, #626462); border: none;"
 							onclick={() => toggleSort(c.key)}
 						>
-							<text>{c.label.toUpperCase()}</text>
+							{#if headerLabel}
+								{@render headerLabel(c)}
+							{:else}
+								<text>{c.label.toUpperCase()}</text>
+							{/if}
 							<text style="font-size: 10.72px;">{sortKey === c.key ? (dir === 1 ? '↑' : '↓') : '↕'}</text>
 						</button>
+					{:else if headerLabel}
+						{@render headerLabel(c)}
 					{:else}
 						<text>{c.label.toUpperCase()}</text>
 					{/if}

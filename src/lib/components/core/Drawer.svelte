@@ -1,4 +1,4 @@
-<!-- @component A drawer sliding in from a window edge. Ported from ../fractalsvelte-ui core/Drawer.svelte — width in px (24em → 384px), content scrolls in the fork's Scroller. -->
+<!-- @component A drawer sliding in from a window edge. Ported from ../fractalsvelte-ui drawer/DrawerRoot.svelte — width in px (24em → 384px), content scrolls in the fork's Scroller. Degrades: nothing actually slides — the DOM sheet springs in from its edge (drawer-entrance.ts, `spring spring-snappy` on the DOM content) and GPUI has no transitions, so the drawer appears at its Modal edge rail; no focus trap and no return-focus — the shell only adds a window-wide on_window_key Escape leg, shared with any other open overlay (one press closes both); side is fixed at 384px for left/right drawers where the DOM edition carries the width ladder; `shadow` accepted and inert (no box-shadow). -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import CloseButton from '../actions/CloseButton.svelte';
@@ -53,13 +53,26 @@
 
 	const uid = $props.id();
 	const hasHeader = $derived(Boolean(header || title || description));
+
+	// Drawer edges are Modal's window-edge rungs: a top/bottom drawer spans the width and hugs the
+	// edge; Modal has no bare 'bottom' placement, so passing the DOM name through un-mapped left the
+	// bottom drawer centred at the top of the scrim (measured sheet bounds y=0).
+	const MODAL_PLACEMENT = { left: 'left', right: 'right', top: 'top-edge', bottom: 'bottom-edge' } as const;
+
+	// The header X closes like the shell's own channels: the caller's `onclose` rides with it.
+	const dismiss = () => {
+		if (open) {
+			open = false;
+			onclose?.();
+		}
+	};
 </script>
 
 {@render trigger?.({ open: () => (open = true) })}
 
 <Modal
 	bind:open
-	placement={placement}
+	placement={MODAL_PLACEMENT[placement]}
 	{closeOnBackdrop}
 	{closeOnEscape}
 	{onclose}
@@ -81,7 +94,7 @@
 				{/if}
 			</div>
 			{#if showCloseButton}
-				<CloseButton label="Close drawer" size="h-sm" class="shrink-0" onclick={() => (open = false)} />
+				<CloseButton label="Close drawer" size="h-sm" class="shrink-0" onclick={dismiss} />
 			{/if}
 		</div>
 	{/if}

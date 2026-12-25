@@ -1,0 +1,15 @@
+/*
+ * GPUI ports of canonical rules the RangeCalendar family needs, beyond the ones
+ * ports/Calendar.css already carries for the shared visual recipe (surface rungs,
+ * active-day marker, dim, unavailable strike). Both sheets are folded together by
+ * the orchestrator at wave close, so the range calendar reads the Calendar sheet's
+ * classes — the same decision ports/ToggleGroup.css documents about
+ * ports/Toggle.css. What lives here is only the in-range wash.
+ */
+
+/* Canonical in-range cells: bits-ui marks every day between the range ends with
+   `data-selected`, an attribute selector GPUI never matches (the vendored finish
+   is the `.ghost.selected` two-class compound). The committed start and end keep
+   the `selected` finish; the span between them rides this quieter wash so the
+   range reads as a block without faking per-cell selection. */
+.fsui-in-range { background-color: var(--state-hover, rgba(0, 0, 0, 0.045)); }

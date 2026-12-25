@@ -1,4 +1,4 @@
-<!-- @component A modal that asks the user to confirm or cancel an action. Ported from ../fractalsvelte-ui core/AlertDialog.svelte — an alert dialog only closes through its buttons: no backdrop dismissal, and Escape maps to Cancel. -->
+<!-- @component A modal that asks the user to confirm or cancel an action. Ported from ../fractalsvelte-ui alert-dialog/AlertDialogRoot.svelte — an alert dialog only closes through its buttons: no backdrop dismissal, and Escape maps to Cancel. Degrades: no focus trap and no return-focus — neither this file nor the Modal shell touches the focus API; Escape rides the shell's window-wide on_window_key leg (Modal.svelte:57-64), so with two overlays stacked one press closes both; the `role`/`aria-labelledby`/`aria-describedby` handed to Modal below are not among its declared props and those aria-* names plus `id` do not reach a GPUI node (AGENTS.md attribute ceiling), so the alertdialog role and the title/description wiring are inert; no entrance transition (GPUI has none); `shadow` accepted and inert (no box-shadow). -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from './Icon.svelte';

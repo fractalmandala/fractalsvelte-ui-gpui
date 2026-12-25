@@ -1,0 +1,37 @@
+/*
+ * GPUI ports for the `navigation-menu` family (navigation lane). Everything else the flat
+ * NavigationMenu component composes is already vendored under src/lib/styles/: the row/box + ta-l +
+ * lh15 layout pair, the pad-* / gap-* steps, the shape presets, the h-* heights, the text-* sizes and
+ * colours, .pointer, .weight-500, .btn-icon, .wfull, the ghost fill with its hover / `.selected` rungs,
+ * and the width-* rungs ported once for the overlay lanes in ports/Tooltip.css. Nothing here touches a
+ * shared sheet; each rule names the canonical rule it ports. Folded into the entry sheet at the wave close.
+ */
+
+/* Canonical `NavigationMenu.Viewport` surface recipe: `.elevated` (fractalstyler
+   border-elevation-focus.css) is a color-mixn fill + box-shadow elevation + hairline border in one
+   rule, none of which GPUI parses. The viewport is the same floating surface the popover / hover-card /
+   menubar ports read straight from the theme's mode-aware sRGB triple (`--popover-surface` /
+   `--popover-border` / `--popover-ink`); an explicit `viewportSurface` replaces it with flat
+   background/border rung classes in the component. The canonical `overflow-hidden` clip that morphs the
+   viewport between items
+   is dropped: with no transforms or transitions there is nothing to clip mid-animation, and clipping
+   the anchored panel box would cut its own shadowless border. */
+.fsui-navigation-menu-panel {
+  background-color: var(--popover-surface);
+  border: 1px solid var(--popover-border);
+  color: var(--popover-ink);
+}
+
+/* Canonical `NavigationMenu.Indicator`: Bits positions an arrow div under the active trigger and the
+   `.spring spring-snappy` recipe slides it with transform + transition, the tip being a rotated
+   (`transform: rotate(45deg)`) square with top/left borders. GPUI has no transforms, transitions, or
+   absolutely positioned siblings of the list, so the indicator DEGRADES to a static mark centered under
+   the open trigger: the same quiet top-left-bordered box, unrotated, 10px. */
+.fsui-navigation-menu-indicator {
+  width: 10px;
+  height: 10px;
+  border-top: 1px solid var(--border, #aeaeae);
+  border-left: 1px solid var(--border, #aeaeae);
+  background-color: var(--popover-surface);
+  margin-top: 2px;
+}

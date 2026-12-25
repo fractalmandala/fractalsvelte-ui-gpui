@@ -1,0 +1,46 @@
+/*
+ * GPUI ports of canonical rules the SwipeActions family needs. Everything else the
+ * component uses is already vendored: `.box` / `.row` / `.ycenter` / `.gap-*` /
+ * `.pad-sm` / `.pad-bs`, `.relative` / `.absolute` / `.overflow-hidden` / `.wfull` /
+ * `.min0` / `.shrink-0` / `.truncate` / `.ta-l`, `.mincurved`, the `h-*` ladder,
+ * `.text-sm` / `.weight-500` / `.text-muted`, `.bg-surface`, and `.button` with its
+ * `.secondary` / `.themed` / `.info` / `.success` / `.warning` / `.danger` / `.ghost`
+ * variants (component-props.css carries all of them flat, so the DOM's tone → variant
+ * ladder needs no re-expression). What lives here is the motion the canonical family
+ * expresses through classes GPUI cannot read, plus the gesture surface:
+ * - canonical `.motion` (`translate: calc(var(--mx,0)*1px)`) and `.lift` (a spring
+ *   `transition` on that translate): no transforms, no calc, no transitions and no
+ *   element-scoped custom properties in GPUI, so the offset is written as a px `left`
+ *   on the track inline (px geometry is the sanctioned inline-style exception) and the
+ *   snap lands without an animation. No rule here can replace them.
+ * - canonical `.select-none`, `.cursor-grab`, `.cursor-grabbing` (fractalstyler
+ *   containers.css): no vendored sheet carries them, and without `user-select: none`
+ *   GPUI's own text selection eats the horizontal drag.
+ * - the window-wide drag layer, which GPUI needs because it captures no pointer.
+ */
+
+/* Canonical `.select-none` (fractalstyler containers.css) — the row content must not
+   take a text selection while it is being dragged. */
+.fsui-swipe-select { user-select: none; }
+
+/* Canonical `.cursor-grab` / `.cursor-grabbing` (fractalstyler containers.css) —
+   advertised only on rows that actually have actions. */
+.fsui-swipe-grab { cursor: grab; }
+.fsui-swipe-grabbing { cursor: grabbing; }
+
+/* Portal.svelte's wrapper, re-declared flat: `portal` hangs this node off the root, so
+   the box below is the window. The wrapper stays out of the hit test; its child takes it. */
+.fsui-swipe-portal { position: absolute; inset: 0; pointer-events: none; }
+
+/* The drag layer (the gpuix DragLayer/Splitter idiom, and Scroller.svelte's thumb
+   overlay widened to the window). A barely-painted background is what makes it the
+   first hit-testable surface under the pointer, so it hears the moves, the release,
+   and the click that would otherwise land on the row. */
+.fsui-swipe-draglayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background-color: rgba(0, 0, 0, 0.01);
+  cursor: grabbing;
+  user-select: none;
+}

@@ -1,4 +1,4 @@
-<!-- @component A trail of links to the current page, collapsing the middle when long. Ported from ../fractalsvelte-ui navigation/Breadcrumb.svelte — GPUI has no links, so entries with `href` are clickable text (click + Enter); GPUI cannot letter-space or uppercase, so those canonical touches are dropped. -->
+<!-- @component A trail of crumbs to the current page, collapsing the middle once the trail runs long. Ported from ../fractalsvelte-ui breadcrumb/BreadcrumbRoot.svelte (Root + Item flattened onto an `items` array). Degrades: a crumb with an `href` renders a button with no click handler at all — the `href` is inert metadata and nothing navigates; the DOM item's `onclick`, `disabled`, `truncate`, `leading` and per-crumb `separator` props are absent, and collapsing is one-way. The root has no bindable `expanded`, `onExpandedChange`, `expandLabel`, `ariaLabel`, `separatorSpacing` or `ref`, letter-spacing and text-transform have no GPUI style field, `aria-current` never reaches a node, and the DOM `leading` slot is renamed `home`. -->
 <script lang="ts" module>
 	export interface BreadcrumbItem {
 		label: string;
@@ -47,7 +47,7 @@
 	</div>
 {/snippet}
 
-<nav aria-label="Breadcrumb" class="{textsize} {className}">
+<div role="navigation" aria-label="Breadcrumb" class="{textsize} {className}">
 	<div role="list" class="row ycenter gap-xs wrap text-sm">
 		{#if home}
 			<div role="listitem" class="row ycenter">{@render home()}</div>
@@ -67,9 +67,8 @@
 					</button>
 				</div>
 			{:else}
-				{@const current = entry.current ?? idx === visible.length - 1}
 				<div role="listitem" class="row ycenter">
-					{#if current}
+					{#if entry.current ?? idx === visible.length - 1}
 						<text class="text-primary weight-600" aria-current="page">{entry.label}</text>
 					{:else if entry.href}
 						<!-- GPUI windows have no address bar to navigate; the href is metadata only -->
@@ -87,4 +86,4 @@
 		{/each}
 		{#if children}{@render children()}{/if}
 	</div>
-</nav>
+</div>

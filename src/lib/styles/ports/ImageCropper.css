@@ -1,0 +1,60 @@
+/*
+ * GPUI ports of canonical rules the ImageCropper family needs. Everything else the
+ * component uses is already vendored: `.box` / `.min0` / `.relative` / `.overflow-hidden`
+ * / `.wfull`, the shape ladder (.modern …), the `h-*` steps, `.bg-panel` / `.border-subtle`
+ * / `.border-strong`, `.focus-ring`, and the button semantics. What lives here is what the
+ * canonical sheets express through vocabulary GPUI cannot read:
+ * - canonical `.select-none`, `.cursor-grab`, `.cursor-grabbing`, `.cursor-move`,
+ *   `.cursor-nwse-resize`, `.cursor-nesw-resize` (fractalstyler containers.css / the DOM
+ *   image-cropper parts): no vendored sheet carries them, and without `user-select: none`
+ *   GPUI's own text selection eats the crop drag.
+ * - canonical `.dim` (containers.css: `opacity: 0.5`) on the disabled viewport — the same
+ *   re-declaration precedent as ports/Calendar.css and ports/Graphs.css.
+ * - the `.indicator` geometry mechanism (top/left 0 + px translate from --ix/--iy/--iw/--ih):
+ *   no element-scoped custom properties and no transforms in GPUI, so every box rides inline
+ *   px on absolute children instead; nothing here can replace it.
+ * - the window-wide drag layer, which GPUI needs because it captures no pointer.
+ */
+
+/* Canonical `.select-none` (fractalstyler containers.css) — the stage must not take a text
+   selection while the crop rectangle is being dragged. */
+.fsui-cropper-select { user-select: none; }
+
+/* Canonical `.dim` (containers.css: `opacity: 0.5`) — dims the stage while `disabled`. */
+.fsui-cropper-stage-dim, .dim { opacity: 0.5; }
+
+/* Canonical cursor ladder of the DOM parts (containers.css / ImageCropperViewport,
+   ImageCropperSelection, CORNER_CURSORS). */
+.fsui-cropper-grab { cursor: grab; }
+.fsui-cropper-grabbing { cursor: grabbing; }
+.fsui-cropper-move { cursor: move; }
+.fsui-cropper-nwse { cursor: nwse-resize; }
+.fsui-cropper-nesw { cursor: nesw-resize; }
+
+/* Canonical `bg-scrim` (the Selection part's four bands): surfaces.css carries no scrim
+   utility; the token itself (--scrim) is themed, so only the class is ported. */
+.fsui-cropper-scrim { background-color: var(--scrim, rgba(27, 20, 18, 0.35)); }
+
+/* Canonical `bg-white` (the Selection part's four rule-of-thirds lines). */
+.fsui-cropper-line { background-color: var(--white-fixed, #ffffff); }
+
+/* The selection surface itself: `indicator` is unportable (custom properties), and an
+   unpainted absolute box is not a reliable hit target in GPUI, so the rectangle carries a
+   barely-painted fill (the draglayer precedent below). */
+.fsui-cropper-selection { background-color: rgba(127, 127, 127, 0.01); }
+
+/* Portal wrapper, re-declared flat: `portal` hangs this node off the root, so the box below
+   is the window. The wrapper stays out of the hit test; its child takes it. */
+.fsui-cropper-portal { position: absolute; inset: 0; pointer-events: none; }
+
+/* The drag layer (the gpuix DragLayer idiom, same shape as ports/SwipeActions.css). A
+   barely-painted background makes it the first hit-testable surface under the pointer, so
+   it hears the moves and the release after the cursor leaves the crop rectangle. */
+.fsui-cropper-draglayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background-color: rgba(0, 0, 0, 0.01);
+  cursor: grabbing;
+  user-select: none;
+}

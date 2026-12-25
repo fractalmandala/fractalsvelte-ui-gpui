@@ -1,4 +1,4 @@
-<!-- @component An accessible form label with required indicator and optional description text. Ported from ../fractalsvelte-ui core/Label.svelte — GPUI has no `<label>`, so `for` targets nothing and is accepted for source compatibility. -->
+<!-- @component An accessible form label with required indicator and optional description text. Ported from ../fractalsvelte-ui label/LabelRoot.svelte — GPUI has no `<label>`, so `for` targets nothing and is accepted for source compatibility. Degrades: the label/control association is gone — `id` never reaches a node and there is no click-to-focus, so the component is pure typography plus the `required` asterisk; the DOM `textColor` override and the `ref`/`child` escape hatches are dropped. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { TextSize } from '../../types.ts';

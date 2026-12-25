@@ -1,4 +1,4 @@
-<!-- @component A spinning loading indicator sized to the surrounding text. Ported from ../fractalsvelte-ui display/Spinner.svelte — the rotation is SMIL inside the svg source, so no keyframes are needed, and the ink is the inherited text colour. -->
+<!-- @component A loading indicator sized to the surrounding text: an arc svg painted in the inherited ink. Degrades: the spin is an SMIL `<animateTransform>` baked into the svg source — GPUI has no CSS animations and the headless proof only pins the static arc, so `duration` may not turn on screen; the 1em sizing is a stale hardcoded px table (text-md paints 14.4px where the ladder says 12.8px, pinned as a DEFECT in the probe); the DOM `ref`/`textColor` are not ported. -->
 <script lang="ts">
 	import type { MessageText, TextSize } from '../../types.ts';
 

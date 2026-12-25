@@ -1,0 +1,28 @@
+/*
+ * GPUI ports for the `autocomplete` family (forms lane). Everything else the component composes is
+ * already vendored under src/lib/styles/: the row/box layout pair, ta-l + lh15, pad- and gap- steps,
+ * shape presets, h-* heights, text-* rungs, .field/.input frames, .pointer, .weight-500/600,
+ * .truncate, .bg-panel, .is-invalid, .disabled and the button fills. Nothing here touches a shared
+ * sheet; each rule names the canonical rule it ports. Folded into the entry sheet by the
+ * orchestrator at the wave close.
+ */
+
+/* Canonical `Autocomplete.Content` surface default `elevated` (fractalstyler
+   border-elevation-focus.css): a color-mix'd fill, a box-shadow elevation and a hairline border in
+   one rule — GPUI parses none of the mix or the shadow. Same landing as the popover lane's
+   `.fsui-popover-panel`: the floating card reads the theme's mode-aware popover token triple
+   (theme.css --popover-surface / --popover-border / --popover-ink), which is what `elevated`
+   renders to on the DOM side for a dropdown. An explicit `contentSurface` (`bg-*` rung) replaces
+   this class entirely. Kept under its own name so this lane does not depend on ports/Popover.css
+   being folded first. */
+.fsui-autocomplete-panel {
+  background-color: var(--popover-surface, #111111);
+  border: 1px solid var(--popover-border, #404040);
+  color: var(--popover-ink, #ededed);
+}
+
+/* Canonical `Autocomplete.Arrow` (re-exported Combobox.Arrow; an svg polygon sized by the width/
+   height props, filled by the inferred text-* colour): unportable, so nothing here draws it — the
+   anchored layer exposes no sibling of the panel for a caret to protrude through (AGENTS.md overlay
+   rule, same degradation as ports/Popover.css and ports/Tooltip.css). The `arrow*` props render
+   nothing. */

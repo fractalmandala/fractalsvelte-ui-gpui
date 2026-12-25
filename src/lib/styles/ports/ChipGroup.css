@@ -1,0 +1,45 @@
+/*
+ * GPUI ports of canonical rules the ChipGroup family needs. The chips ride the
+ * already-vendored row/gap/weight/size/shape/text utilities; what lives here is
+ * the flat equivalent of the canonical colouring and `.tag` recipe: the DOM
+ * chip paints through the global `[data-variant="x"]` / `[data-selected]` type
+ * axes (fractalstyler types.css), attribute selectors GPUI never matches, and
+ * the vendored one-class variant fills would tie with the `.tag` rule's
+ * `background-color: var(--tag-color)` line whose token chips leave unset (GPUI
+ * warns `not defined` per element). So the chip carries a `.chip` class porting
+ * the usable half of `.tag`, and the axes are ported as `.chip.<variant>`
+ * compound rules mirroring component-props.css' flat fills (kept in sync), with
+ * the selected finish last so it wins on source order — the same cascade the
+ * DOM sheet has.
+ */
+
+/* Canonical `.tag` (components.css): padding-inline / weight / nowrap. The
+   `background-color: var(--tag-color)` declaration is dropped — the canonical
+   chip never relies on it (the variant axis paints the fill) and GPUI warns on
+   the unset token. */
+.chip { padding-inline: var(--space-sm); white-space: nowrap; }
+
+/* Canonical `[data-variant="primary"].tag` … `[data-variant="neutral"].tag`,
+   mirroring component-props.css `.primary` … `.danger` bases (no hover rules:
+   GPUI has none) and ports/Toggle.css `.neutral`. */
+.chip.primary { background-color: var(--bg-button); border: 1px solid var(--bg-button); color: var(--on-button, var(--text-inverse)); }
+.chip.secondary { background-color: var(--bg-button-secondary); border: 1px solid var(--bg-button-secondary); color: var(--on-button-secondary, var(--text-primary)); }
+.chip.themed { background-color: var(--theme-color); border: 1px solid var(--theme-color); color: var(--on-theme, var(--white-fixed)); }
+.chip.outline { background-color: transparent; border: 1px solid var(--border-strong); color: var(--text-primary); }
+.chip.ghost { background-color: transparent; border: 1px solid transparent; color: var(--text-primary); }
+.chip.link { background-color: transparent; border: 1px solid transparent; color: var(--theme-color); }
+.chip.info { background-color: var(--info); border: 1px solid var(--info); color: var(--on-info, var(--white-fixed)); }
+.chip.success { background-color: var(--success); border: 1px solid var(--success); color: var(--on-success, var(--white-fixed)); }
+.chip.warning { background-color: var(--warning); border: 1px solid var(--warning); color: var(--on-warning, var(--white-fixed)); }
+.chip.danger { background-color: var(--danger); border: 1px solid var(--danger); color: var(--on-danger, var(--white-fixed)); }
+.chip.neutral { background-color: var(--neutral-00); border: 1px solid var(--neutral-25); color: var(--neutral-100); }
+
+/* Canonical generic selected finish `[data-selected], [data-pressed],
+   [aria-pressed="true"]` (types.css): the component adds `selected` alongside
+   the variant class; last in this sheet so it beats the variant fills on
+   source order, exactly like the DOM cascade. */
+.chip.selected {
+  background-color: var(--state-selected);
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}

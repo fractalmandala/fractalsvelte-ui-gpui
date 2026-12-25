@@ -1,4 +1,4 @@
-<!-- @component An icon or metric tile stamp with square aspect ratio, rounded corners, and status variants. Ported from ../fractalsvelte-ui display/Stamp.svelte — the pinned positions are absolute px insets (GPUI's pin-* classes use tokens GPUI can read, but the tile keeps its own aspect-ratio box). -->
+<!-- @component An icon or metric tile with square aspect ratio, rounded corners and status variants. Degrades: the DOM stamp/ Root+Frame contract (`tone`, `surface`, `bordered`, `dot`, `label`, `pad`, `ratio`, `square`, `text`, `ref`) is not mirrored — this flat port keeps only size/variant/shape/position; the `color-mix()` tint paints as the message token's flat fill over bg-panel; corner pinning is a hardcoded 8px absolute inset inside a full-size relative wrapper, not the `pin-*` utility. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Variant, Message, Size, Shape, TextSize } from '../../types.ts';
@@ -38,7 +38,7 @@
 	const bg = $derived(
 		isMessage
 			? `var(--${variant}-00, var(--bg-panel, #ebebeb))`
-			: `var(--${variant === 'primary' ? 'bg-button' : variant === 'secondary' ? 'bg-button-secondary' : variant === 'themed' ? 'theme-color' : 'bg-panel'})`
+			: `var(--${variant === 'primary' ? 'bg-button' : variant === 'secondary' ? 'bg-button-secondary' : variant === 'themed' ? 'theme-color' : 'bg-panel'}, transparent)`
 	);
 	const ink = $derived(isMessage ? `text-${variant}` : variant === 'themed' ? 'text-white' : variant === 'secondary' || variant === 'outline' || variant === 'ghost' || variant === 'link' ? 'text-primary' : 'text-inverse');
 </script>

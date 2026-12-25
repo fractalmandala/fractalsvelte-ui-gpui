@@ -1,0 +1,29 @@
+/*
+ * GPUI ports of canonical rules the ToggleGroup family needs. The group's items
+ * ride the already-vendored `.button` base, the variant fills and their
+ * `.selected` pressed finishes (component-props.css), the height/shape/text/gap/pad
+ * utilities, `.disabled`, `.row`, `.box`, `.wrap`, and the `.square` / `.neutral`
+ * ports in ports/Toggle.css — both sheets are folded together by the orchestrator
+ * at wave close, so registering this file registers those too. What lives here is
+ * the canonical status-tone fills, which the vendored sheets only express as
+ * attribute selectors GPUI cannot match.
+ */
+
+/* Canonical `[data-tone="x"]` (types.css "Tones"): the DOM buildButtonAttrs drops
+   `data-variant` when a tone is set, so the tone soft fill replaces the variant.
+   Flattened to `tone-x` classes the components add in the variant's place. */
+.tone-neutral { background-color: var(--neutral-00); border: 1px solid var(--neutral-25); color: var(--neutral-100); }
+.tone-info { background-color: var(--info-00); border: 1px solid var(--info-25); color: var(--info-100); }
+.tone-success { background-color: var(--success-00); border: 1px solid var(--success-25); color: var(--success-100); }
+.tone-warning { background-color: var(--warning-00); border: 1px solid var(--warning-25); color: var(--warning-100); }
+.tone-danger { background-color: var(--danger-00); border: 1px solid var(--danger-25); color: var(--danger-100); }
+
+/* Canonical pressed finish for tone items: types.css has no per-tone state rule,
+   so a pressed tone falls through to the generic
+   `[data-selected], [data-pressed], [aria-pressed="true"]` background. That rule
+   is an attribute selector GPUI never matches, so the two-class compound lives
+   here; the component adds `selected` alongside the tone class when pressed. */
+.tone-neutral.selected, .tone-info.selected, .tone-success.selected,
+.tone-warning.selected, .tone-danger.selected {
+  background-color: var(--state-selected);
+}

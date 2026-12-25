@@ -28,3 +28,31 @@
 @import './layout-shell.css';
 @import './components.css';
 @import './components-gpui.css';
+
+/* ports/ — the flat rules each ported family needs that the canonical sheets express
+   through something GPUI cannot read. One file per family, folded here as it lands. */
+@import './ports/Accordion.css';
+@import './ports/ChipGroup.css';
+@import './ports/HoverCard.css';
+@import './ports/InlineEdit.css';
+@import './ports/Popover.css';
+@import './ports/RadioGroup.css';
+@import './ports/RatingGroup.css';
+@import './ports/ScrollArea.css';
+@import './ports/SplitButton.css';
+@import './ports/Toggle.css';
+@import './ports/ToggleGroup.css';
+@import './ports/Toolbar.css';
+@import './ports/Tooltip.css';
+@import './ports/Autocomplete.css';
+@import './ports/Calendar.css';
+@import './ports/Graphs.css';
+@import './ports/MentionInput.css';
+@import './ports/Menubar.css';
+@import './ports/NavigationMenu.css';
+@import './ports/RangeCalendar.css';
+@import './ports/Timeline.css';
+@import './ports/LinkPreview.css';
+@import './ports/NotificationCenter.css';
+@import './ports/SwipeActions.css';
+@import './ports/ImageCropper.css';

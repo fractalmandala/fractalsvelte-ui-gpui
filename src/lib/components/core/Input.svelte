@@ -1,4 +1,4 @@
-<!-- @component A text input with label, helper or error text, leading and trailing slots, and a clear button. Ported from ../fractalsvelte-ui core/Input.svelte — no bind: (GPUI reports edits through onchange), no password reveal (GPUI inputs have no type switching; type is accepted and ignored). -->
+<!-- @component A text input with label, helper or error text, leading and trailing slots, and a clear button. Ported from ../fractalsvelte-ui input/InputRoot.svelte — no bind: (GPUI reports edits through onchange), no password reveal (GPUI inputs have no type switching; type is accepted and ignored). Degrades: `type` gives one text style only; `label` is plain text — `<label>` does not exist and `id` never reaches a node, so clicking it cannot focus the field and `aria-invalid` likewise does not reach the node (attribute ceiling); the DOM `ref`, `textColor` and `fieldClass` overrides are dropped. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import CloseButton from '../actions/CloseButton.svelte';
@@ -64,7 +64,12 @@
 	const bareClasses = $derived(`input grow min0 border-none bg-none ${textsize}`);
 
 	function clear() {
+		if (value === '') return;
 		value = '';
+		// There is no DOM input event to ride when the edit comes from the clear button, and `onchange` is
+		// the only edit channel GPUI has, so the clear has to report through it or a consumer tracking the
+		// value there never learns the field emptied.
+		onchange?.('');
 	}
 </script>
 
@@ -82,7 +87,7 @@
 				id={inputId}
 				{value}
 				{placeholder}
-				{readonly}
+				readOnly={readonly}
 				{disabled}
 				aria-invalid={invalid || undefined}
 				class={bareClasses}
@@ -105,7 +110,7 @@
 				id={inputId}
 				{value}
 				{placeholder}
-				{readonly}
+				readOnly={readonly}
 				{disabled}
 				aria-invalid={invalid || undefined}
 				class={bareClasses}

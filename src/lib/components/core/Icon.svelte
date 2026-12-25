@@ -1,4 +1,4 @@
-<!-- @component An SVG icon from the keyline packs, sized in pixels or by a size token. Ported from ../fractalsvelte-ui core/Icon.svelte — GPUI's `<svg>` takes raw markup through `source`, is sized by its style width/height, and resolves the inherited text colour for currentColor. -->
+<!-- @component An SVG icon from the keyline packs, sized in pixels or by a size token. Ported from ../fractalsvelte-ui icon/IconRoot.svelte — GPUI's `<svg>` takes raw markup through `source`, is sized by its style width/height, and resolves the inherited text colour for currentColor. Degrades: `size="inherit"` has no counterpart — the box is always sized in px via style width/height; `motion` spin/pulse are dropped (GPUI has no animations); the DOM `tone`, wrapper `textSize` and `ref` are dropped, and colour can only ride a `text-*` class or currentColor, since the svg parser rejects `var()` inside `source` and does not resolve `g` group inheritance (the serializer hoists paint attributes onto each shape). -->
 <script lang="ts">
 	import type { IconNode } from '../../icons/types.ts';
 
@@ -10,9 +10,11 @@
 		label?: string;
 		/** Overrides the icon's stroke width (the stroke pack draws at 2). */
 		strokeWidth?: number;
+		/** Utility classes on the icon box itself (`text-*` recolours currentColor). */
+		class?: string | null;
 	}
 
-	let { icon, size = 18, label, strokeWidth }: Props = $props();
+	let { icon, size = 18, label, strokeWidth, class: className }: Props = $props();
 
 	const sizePx = $derived.by(() => {
 		if (typeof size === 'number') return size;
@@ -64,4 +66,4 @@
 	});
 </script>
 
-<svg {source} role={label ? 'img' : undefined} aria-label={label} style="width: {sizePx}px; height: {sizePx}px;" />
+<svg {source} role={label ? 'img' : undefined} aria-label={label} class={className} style="width: {sizePx}px; height: {sizePx}px;" />

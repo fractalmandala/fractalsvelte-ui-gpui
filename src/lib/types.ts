@@ -28,6 +28,17 @@ export type TextSize = (typeof TextSizes)[number];
 export const ChildTextSizes = ['text-xs', 'text-sm', 'text-md', 'text-bs'] as const;
 export type ChildTextSize = (typeof ChildTextSizes)[number];
 
+/** Ink a `*TextColor` prop may name — the same utilities the DOM families expose as `textColor`. */
+export const TextColors = [
+	'text-primary', 'text-secondary', 'text-muted', 'text-inverse', 'text-neutral',
+	'text-theme', 'text-theme-up', 'text-theme-down',
+	'text-info', 'text-success', 'text-warning', 'text-danger', 'text-black', 'text-white'
+] as const;
+export type TextColor = (typeof TextColors)[number];
+
+/** IconButton's fill vocabulary, under either spelling a caller may use. */
+export type IconVariant = Variant;
+
 export const Surfaces = [
 	'bg-main', 'bg-surface', 'bg-panel', 'bg-overlay', 'state-hover', 'state-selected', 'bg-button', 'bg-input'
 ] as const;
@@ -55,7 +66,7 @@ export type Orientation = 'horizontal' | 'vertical';
 export const Frames = [
 	'frame-16-9', 'frame-9-16', 'frame-4-3', 'frame-3-4', 'frame-3-2', 'frame-2-3', 'frame-1-1'
 ] as const;
-export type Frame = (typeof Frames)[number];
+export type FrameClass = (typeof Frames)[number];
 
 export const Spaces = ['xs', 'sm', 'md', 'bs', 'lg', 'xl', '2xl', '3xl', '4xl', '5xl'] as const;
 export type Space = (typeof Spaces)[number];

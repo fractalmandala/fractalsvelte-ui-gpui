@@ -1,0 +1,11 @@
+/*
+ * Ports sheet for the graphs family (src/lib/components/display/Graphs.svelte),
+ * ported from ../fractalsvelte-ui graphs/. Import into styles/index.css as
+ * `@import './ports/Graphs.css';`.
+ */
+
+/* Canonical `.dim` (fractalstyler containers.css: `opacity: 0.5`) is not vendored into the
+   GPUI sheets. The root figure dims when disabled and the Bars part dims every
+   non-highlighted column with it. Same flat rule the InlineEdit and RatingGroup lanes had
+   to re-emit; the orchestrator may dedupe across ports/*.css. */
+.dim { opacity: 0.5; }

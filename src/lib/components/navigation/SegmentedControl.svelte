@@ -1,4 +1,4 @@
-<!-- @component A row of joined buttons for picking one of a few options. Ported from ../fractalsvelte-ui navigation/SegmentedControl.svelte — the selected segment is the one painted primary, the rest stay ghost; keyboard roving is dropped (GPUI has no DOM focus queries). -->
+<!-- @component A row of joined buttons for picking one of a few options; the selected segment is the one painted primary, the rest stay ghost. Ported from ../fractalsvelte-ui segmented-control/SegmentedControlRoot.svelte. Degrades: arrow-key roving is not wired — segments answer pointer and Tab only (the DOM root's `rovingFocus`, `loop` and `orientation` key-axis props have no counterpart here), and per-item knobs (`variant`/`tone`/`pad`/`textSize`/`iconOnly`/`gap`, the `children`/`child` label snippets) collapse to the flat `size`/`shape` props plus the `option` snippet; `name` is accepted and ignored (GPUI has no forms); unlike the DOM default of "" (nothing chosen), an enabled group here auto-selects its first enabled option. -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
 	export interface SegmentedOption {
@@ -37,12 +37,17 @@
 		option
 	}: Props = $props();
 
+	// Auto-select the first enabled option, but only for an enabled group: the
+	// DOM api.md root default value is "" (nothing chosen) and `disabled` makes
+	// every segment inert, so a disabled group must not self-select.
 	$effect.pre(() => {
-		if (!value && options.length > 0) {
+		if (!disabled && !value && options.length > 0) {
 			const first = options.find((o) => !o.disabled);
 			if (first) value = first.value;
 		}
 	});
+
+	const rows = $derived(options.map((opt) => ({ opt, selected: opt.value === value })));
 </script>
 
 <div
@@ -50,22 +55,21 @@
 	role="radiogroup"
 	aria-disabled={disabled || undefined}
 >
-	{#each options as opt (opt.value)}
-		{@const selected = opt.value === value}
+	{#each rows as row (row.opt.value)}
 		<button
 			role="radio"
-			class="gap-xs modern {selected ? 'primary' : 'ghost'} {size} {disabled || opt.disabled ? 'disabled' : ''}"
-			data-value={opt.value}
-			aria-checked={selected}
-			tabindex={selected ? 0 : -1}
-			disabled={disabled || opt.disabled}
-			onclick={() => !disabled && !opt.disabled && (value = opt.value)}
+			class="gap-xs modern {row.selected ? 'primary' : 'ghost'} {size} {disabled || row.opt.disabled ? 'disabled' : ''}"
+			data-value={row.opt.value}
+			aria-checked={row.selected}
+			tabindex={row.selected ? 0 : -1}
+			disabled={disabled || row.opt.disabled}
+			onclick={() => !disabled && !row.opt.disabled && (value = row.opt.value)}
 		>
 			{#if option}
-				{@render option({ option: opt, selected })}
+				{@render option({ option: row.opt, selected: row.selected })}
 			{:else}
-				{#if opt.icon}{@render opt.icon()}{/if}
-				<text>{opt.label}</text>
+				{#if row.opt.icon}{@render row.opt.icon()}{/if}
+				<text>{row.opt.label}</text>
 			{/if}
 		</button>
 	{/each}

@@ -1,4 +1,4 @@
-<!-- @component Animated shimmer placeholder for loading states with line count, dimensions, and shape. Ported from ../fractalsvelte-ui display/Skeleton.svelte — GPUI has no pulse keyframes; the shimmer is the static state-selected block (accept `anim-pulse` differences). -->
+<!-- @component Placeholder blocks for loading states, with line count, dimensions and shape. Degrades: nothing shimmers — GPUI has no keyframes or transitions, so the "animated" placeholder is a static `state-selected` fill; the DOM Root/Block/Text/Button/Avatar parts collapse to `lines`/`circle`, and the `loading`/`motion`/`icon`/`label`/`caption` props are not ported; the last of several lines is hardcoded to 60% width. -->
 <script lang="ts">
 	import type { Shape } from '../../types.ts';
 

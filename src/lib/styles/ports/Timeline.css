@@ -1,0 +1,44 @@
+/*
+ * Ports sheet for the timeline family (src/lib/components/display/Timeline.svelte), ported from
+ * ../fractalsvelte-ui timeline/ (TimelineRoot + TimelineItem + TimelineContent). Import into
+ * styles/index.css as `@import './ports/Timeline.css';`.
+ * Folded by the orchestrator at the wave close; the lane imports it from demo/timeline-probe.ts only.
+ * Everything else the component composes is already vendored under src/lib/styles/: the row/box, wfull,
+ * min0, ta-l, grow, shrink-0, round, weight-NNN and text-NNN utilities, the gap, pad and pb ladders,
+ * bl-sub / bl-dash / bt-sub / bt-dash, the shape presets, bg-button / bg-theme, truncate and the
+ * line-height rungs.
+ */
+
+/* Canonical `.glow` (fractalstyler border-elevation-focus.css:88) is
+   `box-shadow: 0 0 0 1px color-mix(in oklab, var(--theme-color) 45%, transparent), 0 0 2rem -0.5rem
+   var(--theme-color)`. GPUI parses neither box-shadow nor color-mix, so the ring is re-expressed as
+   the one paint primitive that does reach a node and reads as a halo: a solid outline on the bead.
+   The 45% mix becomes the theme token at full strength because there is no alpha compositing to
+   share the ring with; the 2rem bloom is simply gone. Applied by Timeline.svelte to the bead of the
+   `current` entry, which is exactly where the DOM rule sits. */
+.fsui-timeline-current {
+	outline: 2px solid var(--theme-color);
+}
+
+/* Canonical `Timeline.Content` surface rungs (fractalstyler border-elevation-focus.css:64-74), each
+   flattened to the paint that survives GPUI: `background-color` and a single `border`. Every
+   `box-shadow` leg (`--shadow-rim`, `--shadow-md`) is dropped, and `.glass` loses both its
+   `backdrop-filter` blur and its `color-mix(… var(--glass-alpha) …)` translucency — no compositing
+   layer exists — so the rung reads as the opaque `--bg-overlay` card the alpha mix was aiming at.
+   `.vacant` (`background-color: transparent`) paints nothing to flatten, so the component emits no
+   class for it. */
+.fsui-timeline-outlined {
+	border: 1px solid var(--border);
+}
+.fsui-timeline-elevated {
+	background-color: var(--bg-surface);
+	border: 1px solid var(--border-subtle);
+}
+.fsui-timeline-paneled {
+	background-color: var(--bg-panel);
+	border: 1px solid var(--border-subtle);
+}
+.fsui-timeline-glass {
+	background-color: var(--bg-overlay);
+	border: 1px solid var(--border);
+}

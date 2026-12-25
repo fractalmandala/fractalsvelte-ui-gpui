@@ -1,0 +1,19 @@
+{
+	"compilerOptions": {
+		"target": "esnext",
+		"lib": ["esnext"],
+		"module": "nodenext",
+		"moduleResolution": "nodenext",
+		"customConditions": ["custom-renderer", "development"],
+		"types": ["@fractaldesign/gpuix-fractalsvelte/html"],
+		"strict": true,
+		"noEmit": true,
+		"allowImportingTsExtensions": true,
+		"verbatimModuleSyntax": true,
+		"skipLibCheck": true
+	},
+	"svelteOptions": {
+		"namespace": "gpuixHTML"
+	},
+	"include": ["src", "demo"]
+}

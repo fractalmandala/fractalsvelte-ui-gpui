@@ -1,4 +1,4 @@
-<!-- @component A corner ribbon banner for cards and containers, with bookmark styling and variant themes. Ported from ../fractalsvelte-ui display/Ribbon.svelte — clip-path is unsupported, so `bookmark` is a no-op (accepted and ignored); the tint is the message fill at low opacity. -->
+<!-- @component A corner ribbon banner for cards and containers, with bookmark styling and variant themes. Ported from ../fractalsvelte-ui stamp/StampRoot.svelte — clip-path is unsupported, so `bookmark` is a no-op (accepted and ignored); the tint is the message fill at low opacity. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Variant, Message } from '../../types.ts';

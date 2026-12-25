@@ -1,0 +1,32 @@
+/*
+ * GPUI ports for the `menubar` family (navigation lane). Everything else the flat Menubar component
+ * composes is already vendored under src/lib/styles/: the row/box + ta-l + lh15 layout pair, the pad-*
+ * and gap-* steps, the shape presets, the text-* sizes and colours, .pointer, .weight-500, .btn-icon,
+ * .wfull, .selected / .disabled rungs, .bt-sub (the MenuSeparator rule) and the width-* rungs ported
+ * once for the overlay lanes in ports/Tooltip.css. Nothing here touches a shared sheet; each rule names
+ * the canonical rule it ports. Folded into the entry sheet by the orchestrator at the wave close.
+ */
+
+/* Canonical `Menubar.Content` surface recipe: `.elevated` (fractalstyler border-elevation-focus.css)
+   paints a color-mixn fill, a box-shadow elevation and a hairline border in one rule — GPUI parses none
+   of them. The theme already carries the same floating-surface triple mode-aware in sRGB (theme.css
+   `--popover-surface` / `--popover-border` / `--popover-ink`), the same mapping the popover and
+   hover-card ports settled on; an explicit `contentSurface` (`overlayed` / `paneled` / `glass`)
+   replaces this class with flat background/border rung classes in the component. */
+.fsui-menubar-panel {
+  background-color: var(--popover-surface);
+  border: 1px solid var(--popover-border);
+  color: var(--popover-ink);
+}
+
+/* Canonical CheckboxItem / RadioItem indicator slot: `row xcenter ycenter shrink-0 h-sm square`
+   (fractalstyler shapes-sizes). `.square` (width: var(--h-*) matching the height) has no vendored
+   counterpart on GPUI, so the slot is a flat 16px box — the `h-sm` rung value (16px) at both axes. */
+.fsui-menubar-indicator {
+  width: 16px;
+  height: 16px;
+}
+
+/* Canonical `Menubar.Arrow`: unportable, so nothing here draws it — the primitive exposes no sibling of
+   the panel to attach a caret to (same finding as ports/Popover.css and ports/Tooltip.css). The DOM
+   menubar demos render it decorative-only; the port ships no arrow at all. */

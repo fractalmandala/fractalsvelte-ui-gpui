@@ -1,0 +1,27 @@
+/*
+ * GPUI ports of canonical rules the SplitButton family needs.
+ * House style per components-gpui.css: each rule names the canonical rule it ports.
+ * Everything else SplitButton uses (`.button`, the variant fills, `h-*` heights,
+ * shape rungs, `gap-*`, `px-*`, `text-*`, `.disabled`, `.row`) is already vendored.
+ * Listbox needs no sheet here: every class it composes is vendored, and its
+ * max-height cap is inline px geometry (Menu's min-width precedent).
+ */
+
+/* Ports `.split-button > :first-child` and `.split-button.modern > :first-child`
+   (components.css) — the fused group's left half keeps only its outer corners
+   rounded; the shape rung class on the button supplies the outer radius, GPUI
+   drops the child + :first/:last-child selectors, so the flattening is a flat class. */
+.fsui-split-action {
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+/* Ports `.split-button > :last-child` and `.split-button.{shape} > :last-child`
+   (components.css) — the disclosure half keeps only its outer corners rounded,
+   plus the fused shared-border overlap from
+   `.split-button .button:not(:first-child) { margin-left: -1px }` (components.css:251). */
+.fsui-split-trigger {
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+	margin-left: -1px;
+}

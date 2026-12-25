@@ -1,4 +1,4 @@
-<!-- @component A bottom tab bar for mobile navigation. Ported from ../fractalsvelte-ui navigation/BottomNav.svelte — the bar does not pin itself to the window; place it at the bottom of your layout (e.g. AppShell footer). -->
+<!-- @component A bottom tab bar for mobile navigation. Ported from ../fractalsvelte-ui bottom-nav/BottomNavRoot.svelte (Root + Item flattened onto an `items` array). Degrades: the bar cannot pin itself to the window bottom — GPUI has no fixed positioning, so it sits wherever the caller's layout puts it (an AppShell footer); an item's `href` is inert metadata, nothing navigates; the DOM root's `distribution`, `badgeTone`, bar-wide `disabled` and `roving` props are absent, so the spread is fixed at space-around. Also lost: root `label`/`gap`/`onActiveChange`/`onKeydown`, per-item `value` (named `id`)/`onclick`/`children`, a badge that is always the danger pill where the DOM root defaults neutral, and `aria-current`, which is outside the renderer's attribute set — the active tab reads only through its `text-theme` ink. -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
 	export interface BottomNavItem {
@@ -35,6 +35,7 @@
 	}: Props = $props();
 
 	const isActive = (entry: BottomNavItem) => (activeId ? entry.id === activeId : Boolean(entry.active));
+	const rows = $derived(items.map((entry) => ({ entry, active: isActive(entry) })));
 </script>
 
 {#snippet body(entry: BottomNavItem)}
@@ -45,23 +46,22 @@
 	<text class="text-sm weight-500">{entry.label}</text>
 {/snippet}
 
-<nav class="wfull bt bg-surface {textsize} {className}" aria-label="Bottom navigation">
+<div role="navigation" class="wfull bt bg-surface {textsize} {className}" aria-label="Bottom navigation">
 	<div role="list" class="row xaround ycenter py-xs" style="justify-content: space-around;">
-		{#each items as entry (entry.id)}
-			{@const active = isActive(entry)}
+		{#each rows as row (row.entry.id)}
 			<div role="listitem" class="row">
 				{#if item}
-					{@render item({ item: entry, active })}
+					{@render item({ item: row.entry, active: row.active })}
 				{:else}
 					<button
-						class="h-lg px-sm ghost modern {entry.disabled ? 'disabled' : ''}"
-						disabled={entry.disabled}
-						aria-current={active ? 'page' : undefined}
-						onclick={() => !entry.disabled && (activeId = entry.id)}
+						class="h-lg px-sm ghost modern {row.entry.disabled ? 'disabled' : ''}"
+						disabled={row.entry.disabled}
+						aria-current={row.active ? 'page' : undefined}
+						onclick={() => !row.entry.disabled && (activeId = row.entry.id)}
 					>
 						<!-- Ink lives on the inner box, so the ghost variant's own colour does not override it. -->
-						<div class="box xcenter gap-xs {active ? 'text-theme' : 'text-secondary'}">
-							{@render body(entry)}
+						<div class="box xcenter gap-xs {row.active ? 'text-theme' : 'text-secondary'}">
+							{@render body(row.entry)}
 						</div>
 					</button>
 				{/if}
@@ -69,4 +69,4 @@
 		{/each}
 	</div>
 	{#if children}{@render children()}{/if}
-</nav>
+</div>

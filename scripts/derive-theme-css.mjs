@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Derives the GPUI theme stylesheet from the canonical oklch tokens in
- * ../../fractalsvelte-ui/src/lib/styles/colors-themes.css.
+ * ../../fractalstyler/src/lib/styles/colors-themes.css.
  *
  * GPUI's colour parser knows hex, rgb(), hsl() and named colours — no oklch(),
- * no color-mix(), no relative colour syntax. Every colour token is precomputed
- * here into sRGB: oklch() converts through the standard OKLab matrices and
- * gamut-maps by chroma reduction; color-mix(in oklch, X P%, transparent) becomes
- * X at P% alpha.
+ * no calc(), no var(). Every colour token is flattened here: the canonical
+ * `--hue/--chroma/--tint` recipe is substituted and evaluated first, then
+ * oklch() converts through the standard OKLab matrices and gamut-maps by chroma
+ * reduction.
  *
  * Output: src/lib/styles/theme.css — the `:root` block and one `[data-mode='…']`
  * block per canonical mode, in the shape gpuix-fractalsvelte's stylesheet loader
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SRC = path.resolve(HERE, '../../fractalsvelte-ui/src/lib/styles/colors-themes.css');
+const SRC = path.resolve(HERE, '../../fractalstyler/src/lib/styles/colors-themes.css');
 const OUT = path.resolve(HERE, '../src/lib/styles/theme.css');
 
 // --- oklch → sRGB -----------------------------------------------------------
@@ -66,31 +66,107 @@ function oklch_to_srgb(l, c, h) {
 const to_hex = (lin) =>
 	'#' + lin.map((v) => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
 
+const NUM = String.raw`-?\d*\.?\d+(?:e[-+]?\d+)?`;
+
+/** Four-function calculator over an already-var-free expression. */
+function arith(expr) {
+	let i = 0;
+	const ws = () => { while (expr[i] === ' ') i++; };
+	const primary = () => {
+		ws();
+		if (expr[i] === '(') { i++; const v = addsub(); ws(); if (expr[i++] !== ')') throw new Error(`unbalanced ( in ${expr}`); return v; }
+		const m = expr.slice(i).match(new RegExp(`^${NUM}`));
+		if (!m) throw new Error(`cannot parse ${expr} at ${i}`);
+		i += m[0].length;
+		return +m[0];
+	};
+	const muldiv = () => {
+		let v = primary();
+		for (;;) {
+			ws();
+			if (expr[i] === '*') { i++; v *= primary(); }
+			else if (expr[i] === '/') { i++; v /= primary(); }
+			else return v;
+		}
+	};
+	const addsub = () => {
+		let v = muldiv();
+		for (;;) {
+			ws();
+			if (expr[i] === '+') { i++; v += muldiv(); }
+			else if (expr[i] === '-') { i++; v -= muldiv(); }
+			else return v;
+		}
+	};
+	const v = addsub();
+	ws();
+	if (i !== expr.length) throw new Error(`trailing text in calc(${expr})`);
+	return v;
+}
+
+const fmt = (n) => String(Math.round(n * 1e6) / 1e6);
+
+/**
+ * Canonical colour tokens are parametric — `oklch(0.91 calc(var(--tint) * 0.6)
+ * var(--hue))`, where `--hue/--chroma/--tint` come from `:root` (or a
+ * `[data-theme=…]` block). GPUI's palette is a flat map of literal colours, so
+ * flatten first: substitute `var()` against the mode map plus the base theme
+ * params, evaluate `calc()`, and repeat until a value stops changing.
+ */
+function expand(value, env, seen = new Set()) {
+	if (seen.has(value)) throw new Error(`circular var() at ${value}`);
+	seen.add(value);
+	let out = value.replace(
+		new RegExp(String.raw`var\(\s*--([a-z0-9-]+)\s*(?:,\s*((?:[^(),]|\([^()]*\))*))?\)`, 'g'),
+		(_m2, name, fallback) => env[name] ?? fallback ?? `var(--${name})`
+	);
+	out = out.replace(/calc\(([^()]*)\)/g, (_m2, inner) => fmt(arith(inner)));
+	return out === value ? out : expand(out, env, seen);
+}
+
 function convert(value) {
-	// Already in a GPUI-readable form (values this script built, like --ring).
-	if (/^rgba\([\d., ]+\)$/.test(value)) return value.replace(/, ([\d.]+)\)$/, (m2, a) => `, ${+a})`);
-	let m = value.match(/oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)\s*)?\)/);
+	// Already a literal this script can pass through (values it built itself).
+	if (/^rgba\([\d., ]+\)$/.test(value)) return value;
+	let m = value.match(
+		new RegExp(String.raw`^oklch\(\s*(${NUM})\s+(${NUM})\s+(${NUM})(?:deg)?\s*(?:\/\s*(${NUM})(%)?\s*)?\)$`)
+	);
 	if (m) {
-		const [, l, c, h, a] = m;
-		const rgb = oklch_to_srgb(+l, +c, +h).map((v) => Math.round(v * 255));
-		return a !== undefined ? `rgba(${rgb.join(', ')}, ${+a})` : to_hex(oklch_to_srgb(+l, +c, +h));
+		const [, l, c, h, a, pct] = m;
+		const rgb = oklch_to_srgb(+l, +c, +h);
+		if (a !== undefined) {
+			return `rgba(${rgb.map((v) => Math.round(v * 255)).join(', ')}, ${pct ? +a / 100 : +a})`;
+		}
+		return to_hex(rgb);
 	}
-	m = value.match(/rgba?\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+))?\s*\)/);
+	m = value.match(
+		new RegExp(String.raw`^rgba?\(\s*(${NUM})\s+(${NUM})\s+(${NUM})(?:\s*\/\s*(${NUM})(%)?)?\s*\)$`)
+	);
 	if (m) {
-		const [, r, g, b, a] = m;
-		return `rgba(${Math.round(+r * 255)}, ${Math.round(+g * 255)}, ${Math.round(+b * 255)}, ${a === undefined ? 1 : +a})`;
+		const [, r, g, b, a, pct] = m;
+		const alpha = a === undefined ? 1 : pct ? +a / 100 : +a;
+		return `rgba(${[r, g, b].map((v) => Math.round(+v * 255)).join(', ')}, ${alpha})`;
 	}
-	if (value.startsWith('#')) return value;
+	if (/^#[0-9a-f]{3,8}$/i.test(value)) return value;
+	if (value === 'transparent' || value === 'none') return value;
 	throw new Error(`Cannot convert token value: ${value}`);
 }
 
 // --- parse the canonical blocks ---------------------------------------------
 
 const css = readFileSync(SRC, 'utf8');
+/** The declaration text of every rule whose selector mentions `[data-mode='mode']`. */
 const blockFor = (mode) => {
-	const start = css.indexOf(`[data-mode='${mode}']`);
-	const next = css.indexOf("[data-mode='", start + 10);
-	return css.slice(start, next === -1 ? css.length : next);
+	const sel = `[data-mode='${mode}']`;
+	let out = '', from = 0;
+	for (;;) {
+		const at = css.indexOf(sel, from);
+		if (at === -1) break;
+		const open = css.indexOf('{', at);
+		const close = css.indexOf('}', open);
+		out += css.slice(open + 1, close) + '\n';
+		from = close + 1;
+	}
+	return out;
 };
 const tokensOf = (block) => {
 	const map = {};
@@ -101,19 +177,28 @@ const tokensOf = (block) => {
 	return map;
 };
 
+// The base theme recipe: GPUI has no element-scoped custom properties, so the
+// palette is derived at the `:root` defaults (the `fractalsvelte` theme). A
+// different theme pack means rerunning this script with its hue/chroma/tint.
+const rootStart = css.indexOf(':root');
+const PARAMS = tokensOf(css.slice(rootStart, css.indexOf('}', rootStart)));
+
+const resolve = (raw) => {
+	const env = { ...PARAMS, ...raw };
+	const flat = {};
+	for (const [k, v] of Object.entries(raw)) {
+		if (k in PARAMS) continue;
+		const out = expand(v, env);
+		if (/var\(/.test(out)) throw new Error(`--${k}: unresolved var() left in ${v}`);
+		flat[k] = out;
+	}
+	return flat;
+};
+
 const light = tokensOf(blockFor('light'));
 const dark = tokensOf(blockFor('dark'));
-
-// --ring is color-mix(in oklch, var(--theme-color) P%, transparent): the same
-// colour at P% alpha. Resolve it per mode from the converted theme colour.
-for (const map of [light, dark]) {
-	const pct = +(map.ring.match(/(\d+)%/) ?? [0, 45])[1];
-	const theme = convert(map['theme-color']);
-	const rgb = theme.startsWith('#')
-		? theme.slice(1).match(/../g).map((h) => parseInt(h, 16))
-		: theme.match(/rgba\((.+)\)/)[1].split(',').map(Number).slice(0, 3);
-	map.ring = `rgba(${rgb.join(', ')}, ${pct / 100})`;
-}
+const lightR = resolve(light);
+const darkR = resolve(dark);
 
 // Tokens GPUI cannot use at all (shadows are unportable) are dropped; a token
 // missing from one mode falls back to the other's value (--info-neutral exists
@@ -125,7 +210,7 @@ const clean = (map) =>
 			.filter(([k, v]) => !DROP.has(k) && !v.startsWith('0 0 0'))
 			.map(([k, v]) => [k, convert(v)])
 	);
-const LIGHT = clean(light), DARK = clean(dark);
+const LIGHT = clean(lightR), DARK = clean(darkR);
 for (const k of Object.keys(LIGHT)) if (!(k in DARK)) DARK[k] = LIGHT[k];
 for (const k of Object.keys(DARK)) if (!(k in LIGHT)) LIGHT[k] = DARK[k];
 
@@ -155,6 +240,10 @@ for (const [map, mode] of [[LIGHT, 'light'], [DARK, 'dark']]) {
 		m['popover-ink'] = m['text-primary'];
 		m['tooltip-surface'] = m['bg-button'];
 		m['tooltip-ink'] = m['text-inverse'];
+		// The canonical `.tag` fill hook, set per instance in the DOM edition by an element custom
+		// property. GPUI resolves var() from the one global palette map, so an element cannot carry it:
+		// default to transparent and let components that want a fill paint background-color inline.
+		m['tag-color'] = 'transparent';
 	}
 
 const emit = (header, map, raw) =>
@@ -164,7 +253,7 @@ const emit = (header, map, raw) =>
 		.join('\n');
 
 const out = `/* GENERATED by scripts/derive-theme-css.mjs — do not edit by hand.
- * Source of truth: ../../fractalsvelte-ui/src/lib/styles/colors-themes.css.
+ * Source of truth: ../../fractalstyler/src/lib/styles/colors-themes.css.
  * The canonical tokens are oklch(); GPUI cannot parse oklch() or color-mix(), so
  * every colour is precomputed to sRGB — gamut-mapped by chroma reduction where
  * the canonical value leaves the sRGB gamut (the 0.75-chroma theme colours), and

@@ -1,4 +1,4 @@
-<!-- @component A checkbox with label, description and error text, supporting an indeterminate state. Ported from ../fractalsvelte-ui core/Checkbox.svelte — GPUI has no checkbox input, so the box is drawn (classes in components-gpui.css, geometry inline px since GPUI has no em); state is owned by the caller (checked + onchange). -->
+<!-- @component A checkbox with label, description and error text, supporting an indeterminate state. Ported from ../fractalsvelte-ui checkbox/CheckboxRoot.svelte — GPUI has no checkbox input, so the box is drawn (classes in components-gpui.css, geometry inline px since GPUI has no em); state is owned by the caller (checked + onchange). Degrades: the box is a fixed 18px square — the DOM `size`/`shape` presets, the form props (`required`, `readonly`, `form`), the indicator `children`/`child` snippets and `ref` are dropped, as is Checkbox.Group's value-array semantics; `aria-checked`/`aria-invalid`/`aria-disabled` are emitted but never reach a GPUI node (attribute ceiling), so the mixed and error states are visual only; the box is a focusable div rather than the `<button>` alias, so it carries its own Enter/Space handler instead of getting the renderer's click synthesis for free. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from './Icon.svelte';
@@ -16,6 +16,8 @@
 		value?: string;
 		name?: string;
 		id?: string;
+		/** Tree anchor for a probe: `id` does not reach a GPUI node. */
+		testid?: string;
 		textsize?: TextSize;
 		onchange?: (checked: boolean) => void;
 		onclick?: (e: MouseEvent) => void;
@@ -33,6 +35,7 @@
 		value,
 		name,
 		id,
+		testid,
 		textsize = 'text-md',
 		onchange,
 		onclick,
@@ -47,12 +50,24 @@
 		onclick?.();
 		onchange?.(!checked);
 	}
+
+	/** GPUI synthesises an Enter/Space click only on the `<button>` alias, and this control is a focusable
+	 *  div, so the key has to toggle the box itself. The keystroke is consumed because a press also reaches
+	 *  every listening ancestor, and an app-level shortcut handler would otherwise toggle it a second time. */
+	function on_key(e: { key?: string; preventDefault?: () => void; stopPropagation?: () => void }) {
+		if (e.key !== 'enter' && e.key !== 'space') return;
+		e.preventDefault?.();
+		e.stopPropagation?.();
+		toggle();
+	}
 </script>
 
 <div class="box gap-xs {textsize} {className}">
 	<div
 		role="checkbox"
 		id={id}
+		testid={testid}
+		hitbox="self"
 		{name}
 		{value}
 		tabindex={disabled ? undefined : 0}
@@ -60,6 +75,7 @@
 		aria-invalid={error ? true : undefined}
 		aria-disabled={disabled || undefined}
 		onclick={toggle}
+		onkeydown={on_key}
 		class="row {description ? 'ytop' : 'ycenter'} gap-sm pointer {disabled ? 'disabled' : ''}"
 	>
 		<div

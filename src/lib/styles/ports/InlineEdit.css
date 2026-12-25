@@ -1,0 +1,28 @@
+/*
+ * GPUI ports of canonical rules the InlineEdit family needs. Everything else
+ * the component uses is already vendored: `.box` / `.row` / `.ycenter` /
+ * `.xcenter` / `.xbetween` / `.wrap` / `.gap-*` / `.pad-*` / `.px-xs`,
+ * `.grow` / `.shrink-0` / `.min0` / `.wfull` / `.ta-l` / `.truncate`,
+ * `.mincurved` / `.modern` / `.h-*`, `.text-*` sizes weights and colours,
+ * `.lh12` / `.lh14`, `.button` with its `.primary` / `.ghost` variants,
+ * `.disabled`, and the `.field` / `.input` / `.border` / `.bg-input` /
+ * `.border-none` / `.bg-none` / `.is-invalid` frame recipe. The canonical
+ * `.press` (transition + :active scale) and `.select-none` / `.cursor-text`
+ * are motion/cursor sugar GPUI either drops or never sees on a native
+ * text field, so they are not re-expressed here. What lives here is the empty
+ * value's dotted underline and the pending dim, which no vendored sheet
+ * carries.
+ */
+
+/* Canonical `.underline-dotted` (typography.css) — the empty display face's
+   only writable-affordance hint. `text-underline-offset` is omitted: GPUI's
+   parser has no field for it. */
+.underline-dotted {
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--text-muted);
+}
+
+/* Canonical `.dim` (containers.css: `opacity: 0.5`) — dims the display face
+   while an async save is pending, same rule ports/RatingGroup.css carries. */
+.dim { opacity: 0.5; }

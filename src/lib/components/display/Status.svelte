@@ -1,4 +1,4 @@
-<!-- @component A status pill or badge with an integrated indicator dot and label. Ported from ../fractalsvelte-ui display/Status.svelte — the tint classes use color-mix(), which GPUI cannot compute, so the tint is the message fill at low opacity (bg x-00) with the x-25 border; solid variants keep their own ink. -->
+<!-- @component A status pill with an integrated indicator dot and label. Degrades: `animated` only adds SMIL `<animate>` elements to the dot's svg source — GPUI has no CSS animation, so the ping ring may paint as a static halo rather than pulse; the DOM `live` region, `tone`, `textColor`, `ref` are not ported; the `color-mix()` tints become the flat `x-00` fill + `x-25` border token pair. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Variant, Message, Size, Shape, TextSize } from '../../types.ts';

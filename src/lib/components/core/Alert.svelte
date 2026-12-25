@@ -1,4 +1,4 @@
-<!-- @component An inline message box: tinted by `message`, or plain with coloured text and icon via `messageText`. Ported from ../fractalsvelte-ui core/Alert.svelte. -->
+<!-- @component An inline message box: tinted by `message`, or plain with coloured text and icon via `messageText`. Ported from ../fractalsvelte-ui alert/AlertRoot.svelte. Degrades: the DOM Alert.Title/Description parts collapse into the fixed `title`/`description` slots, dropping their per-part `textSize`/`textColor`/`gap` overrides and every `ref`; the Root's `surface` choice has no counterpart — the tint is only the `card msg <tone>` class recipe; the icon box's `aria-hidden` never reaches a GPUI node (attribute ceiling), so `role=alert/status` on the container is the whole a11y signal. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from './Icon.svelte';

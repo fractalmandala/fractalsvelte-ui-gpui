@@ -1,0 +1,16 @@
+/* ScrollArea GPUI port — flat rules the canonical scroll-area sheet cannot express.
+   House style per components-gpui.css: each rule names the canonical rule it ports. */
+
+/* Ports the DOM ScrollArea.Scrollbar track (`box bl-sub pad-xs bg-panel`, vertical variant).
+   GPUI has no descendant selectors to style the primitive's gutter, so `type="always"` mounts a
+   flat channel div instead: an 8px bg-panel strip on the right edge, matching the Scroller
+   primitive's own gutter width, with the primitive's thumb painted over it. */
+.fsui-scrollarea-track {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: 8px;
+	background-color: var(--bg-panel);
+	pointer-events: none;
+}

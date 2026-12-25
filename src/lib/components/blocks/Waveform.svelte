@@ -1,4 +1,4 @@
-<!-- @component An interactive audio waveform visualizer and scrubber with progress fill and seek support. Ported from ../fractalsvelte-ui blocks/Waveform.svelte — the SVG bars become drawn boxes; seeking measures the container with onlayout. -->
+<!-- @component An interactive audio waveform visualizer and scrubber with progress fill and seek support; the SVG bars become drawn boxes, seeking measures the container with onlayout. Ported from ../fractalsvelte-ui waveform/WaveformRoot.svelte. Degrades: nothing plays — `progress` is caller-fed state; the DOM `live` mode with pulsing bars (`bars`, `anim`) is dropped (GPUI has no animations), the `role="slider"` arrow-key seek is gone (pointer click/drag only, and with no pointer capture a drag past the band's edge stops updating), the bars-row `size` ladder becomes a fixed 48px row, and the `Waveform.Time` `layout` variants collapse to elapsed+total. -->
 <script lang="ts">
 	import type { Size, Surface, Border, Shape, Shadow, TextSize, Variant, Message } from '../../types.ts';
 
@@ -67,7 +67,15 @@
 		ox = e.x;
 	}
 
-	const ink = $derived(variant === 'primary' ? 'bg-button' : variant === 'secondary' ? 'bg-button-secondary' : `bg-${variant === 'themed' ? 'theme' : variant}`);
+	// GPUI paints a box through its background and the vendored sheets carry no bg-primary /
+	// bg-secondary utility (PORTING.md), so the played bars ride an inline var() on their token.
+	const inkVar = $derived(
+		variant === 'primary' || variant === 'themed'
+			? 'theme-color'
+			: variant === 'secondary'
+				? 'text-secondary'
+				: String(variant)
+	);
 
 	const played = $derived((Math.max(0, Math.min(100, progress)) / 100) * width);
 </script>
@@ -89,11 +97,9 @@
 	>
 		<div class="row ycenter" style="display: flex; align-items: center; width: 100%; height: 100%; gap: {barGap}px;">
 			{#each peaks as peak, i (i)}
-				{@const barLeft = i * (barWidth + barGap)}
-				{@const playedHere = barLeft + barWidth / 2 <= played}
 				<div
-					class="{playedHere ? 'bg-theme' : 'state-hover'}"
-					style="width: {barWidth}px; height: {Math.max(3, Math.round(peak * 44))}px; border-radius: {barWidth / 2}px;"
+					class={i * (barWidth + barGap) + barWidth / 2 <= played ? '' : 'state-hover'}
+					style="width: {barWidth}px; height: {Math.max(3, Math.round(peak * 44))}px; border-radius: {barWidth / 2}px;{i * (barWidth + barGap) + barWidth / 2 <= played ? ` background-color: var(--${inkVar}, var(--theme-color, #d84a00));` : ''}"
 				></div>
 			{/each}
 		</div>

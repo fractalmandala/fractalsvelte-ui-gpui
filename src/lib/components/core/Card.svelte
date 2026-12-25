@@ -1,4 +1,4 @@
-<!-- @component A content card with optional media, title, description, header and footer. Ported from ../fractalsvelte-ui core/Card.svelte — box-shadow prop accepted and ignored; card-title/card-desc come from the flat ports in components-gpui.css. -->
+<!-- @component A content card with optional media, title, description, header and footer. Ported from ../fractalsvelte-ui card/CardRoot.svelte — card-title/card-desc come from the flat ports in components-gpui.css. Degrades: `shadow` is accepted and ignored (GPUI paints no box-shadow); the DOM Card.Title/Description/Footer parts collapse into the `title`/`description`/`header`/`footer` slots, dropping their per-part `textSize`/`textColor`/`gap` overrides, the Root's `tone`, and every `ref`; the `<section>`/`<footer>` element semantics are gone — everything is a div. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Size, Surface, Border, Shape, Shadow, TextSize } from '../../types.ts';

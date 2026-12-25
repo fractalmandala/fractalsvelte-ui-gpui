@@ -1,4 +1,4 @@
-<!-- @component A chat message bubble with avatar, timestamp and status. Ported from ../fractalsvelte-ui blocks/ChatBubble.svelte — the bubble is a rounded box with the canonical surface/ink choices; status icons come from the keyline pack. -->
+<!-- @component A chat message bubble with avatar, timestamp and status; the bubble is a rounded box, status icons come from the keyline pack. Ported from ../fractalsvelte-ui chat-bubble/ChatBubbleRoot.svelte. Degrades: the compound Avatar/Name/Body/Meta/Actions parts flatten into one component and `role` picks a fixed paint recipe — the DOM per-part `surface`/`shape`/`pad`/`gap`/`textColor` overrides, the `side` own/other flip (role user/assistant stands in), the `tail` corner treatment, the sender `Name` line, the machine-readable `datetime` and the `measure` reading-width cap (a fixed 75% max-width replaces it) are dropped. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from '../core/Icon.svelte';

@@ -1,9 +1,9 @@
-<!-- @component Styled media card with title, caption, aspect ratio and tokenized frame. Ported from ../fractalsvelte-ui blocks/Video.svelte — GPUI has no video player (native 0.11 registers no such element), so the card shows the source through an `<img>` when it is an image/data URL and a framed placeholder otherwise. -->
+<!-- @component Styled media card with title, caption, aspect ratio and tokenized frame. Ported from ../fractalsvelte-ui video/VideoRoot.svelte. Degrades: GPUI has no video player (native 0.11 registers no such tag, and no `<audio>` either), so nothing plays — `autoplay`/`muted`/`loop`/`preload` are accepted and inert, `controls` only shows a decorative badge, and the DOM onPlay/onPause/onEnded/onTimeUpdate events, the play/seek/mute/time overlay controls, WebVTT `captions`, the `fit` modes, `playsinline`, `overlay`, `width` steps and `ref` fall away; the card shows the source through an `<img>` when it is an image/data URL and a framed placeholder otherwise. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from '../core/Icon.svelte';
 	import { klVideo } from '../../icons/keylinestroke.ts';
-	import type { Surface, Border, Shape, Shadow, TextSize, Frame } from '../../types.ts';
+	import type { Surface, Border, Shape, Shadow, TextSize, FrameClass } from '../../types.ts';
 
 	interface Props {
 		/** Media file URL or filesystem path; images render, videos show a framed placeholder. */
@@ -16,7 +16,7 @@
 		muted?: boolean;
 		loop?: boolean;
 		/** Aspect ratio, as one of the frame classes. */
-		ratio?: Frame;
+		ratio?: FrameClass;
 		preload?: 'auto' | 'metadata' | 'none';
 		surface?: Surface;
 		border?: Border;
@@ -53,7 +53,7 @@
 
 	// The frame classes set aspect ratios in CSS; GPUI has no aspect-ratio % mix,
 	// so each frame maps to a pixel ratio at the card's width minus padding.
-	const RATIO: Record<Frame, number> = {
+	const RATIO: Record<FrameClass, number> = {
 		'frame-16-9': 16 / 9,
 		'frame-9-16': 9 / 16,
 		'frame-4-3': 4 / 3,

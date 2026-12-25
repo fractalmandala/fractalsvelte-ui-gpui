@@ -1,4 +1,4 @@
-<!-- @component A single notification with title, description, tone, action and auto-dismiss. Ported from ../fractalsvelte-ui core/Toast.svelte — the countdown is the Progress-style drawn bar (GPUI takes % on width), and hover pauses through the renderer's mouseEnter/mouseLeave. -->
+<!-- @component A single notification with title, description, tone, action and auto-dismiss. Ported from ../fractalsvelte-ui toast/ToastRoot.svelte. Degrades: the countdown ticks on a 100ms interval, not per frame (GPUI has no requestAnimationFrame), so the drawn bar — `%` width, the one place `%` paints — advances in steps; `aria-live` is emitted but never reaches a node (attribute ceiling), so there is no live-region announcement and only `role=alert/status` survives; no swipe or Escape dismissal (no pointer capture) and `onclose` carries no dismiss-reason argument; the DOM `version` restart, `onhidden` exit-animation hook, `showIcon` toggle and `ref` are dropped; `shadow` accepted and ignored (GPUI paints no box-shadow). -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from './Icon.svelte';
@@ -44,7 +44,7 @@
 		shadow,
 		shape = 'curved',
 		padding = 'pad-md',
-		duration = 4000,
+		duration = 5000,
 		dismissible = true,
 		textsize = 'text-md',
 		class: className = '',

@@ -13,7 +13,7 @@
 		Alert,
 		Text,
 		Heading,
-		Divider,
+		Separator,
 		Badge,
 		Tag,
 		Dot,
@@ -41,7 +41,7 @@
 			<Button size="h-sm" variant="secondary" onclick={() => (dark = !dark)}>{dark ? 'Light' : 'Dark'}</Button>
 		</div>
 
-		<Divider label="Variants" />
+		<Separator label="Variants" />
 
 		<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
 			<Button variant="primary" onclick={() => {}}>Primary</Button>
@@ -72,7 +72,7 @@
 			<Button shape="round" variant="secondary">round</Button>
 		</div>
 
-		<Divider label="Typography & display" />
+		<Separator label="Typography & display" />
 
 		<div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
 			<Text textsize="text-2xl" weight="weight-600">A headline</Text>
@@ -93,7 +93,7 @@
 		<Progress value={64} showValue label="Uploading" />
 		<Progress indeterminate />
 
-		<Divider label="Forms" />
+		<Separator label="Forms" />
 
 		<Card padding={16}>
 			<div style="display: flex; flex-direction: column; gap: 12px;">
@@ -106,14 +106,14 @@
 			</div>
 		</Card>
 
-		<Divider label="Messages" />
+		<Separator label="Messages" />
 
 		<Alert message="info" title="Heads up" description="A plain informational alert." dismissible onclose={() => {}} />
 		<Alert message="success" title="Saved" description="Everything synced." />
 		<Alert message="warning" title="Check this" description="The quota is nearly exhausted." />
 		<Alert message="danger" title="Failed" description="The build could not start." />
 
-		<Divider label="Text sizes" />
+		<Separator label="Text sizes" />
 		<div style="display: flex; flex-direction: column; gap: 4px;">
 			{#each ['text-xs', 'text-sm', 'text-md', 'text-bs', 'text-lg', 'text-xl'] as t (t)}
 				<Text textsize={t as TextSize}>{t}</Text>

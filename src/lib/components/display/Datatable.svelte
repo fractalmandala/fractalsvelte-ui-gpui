@@ -1,10 +1,10 @@
-<!-- @component Rich data table with search filtering, sortable column headers, row selection checkboxes and pagination. Ported from ../fractalsvelte-ui display/Datatable.svelte — the table is our flex Table (`.fsui-table-*` classes); search is the SearchInput, pages the Pagination. -->
+<!-- @component Rich data table with search filtering, sortable column headers, row selection checkboxes and pagination, composed from Table + SearchField + Pagination. Degrades: the DOM data-table/ contract is trimmed to search+sort+select+paginate — per-column `filter`/`numeric`, `onRowClick`/`rowClickSelects`, `truncate` and the controlled `onSortChange`/`onQueryChange`/`onSelectedChange` channel are not ported; `shadow` is accepted and inert (no box-shadow); sort state is internal and string-compares only; select-all touches just the visible page. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Column, Surface, Border, Shape, Shadow, TextSize } from '../../types.ts';
 	import Checkbox from '../core/Checkbox.svelte';
 	import Pagination from '../navigation/Pagination.svelte';
-	import SearchInput from '../forms/SearchInput.svelte';
+	import SearchField from '../forms/SearchField.svelte';
 	import Table from './Table.svelte';
 
 	interface Props {
@@ -20,6 +20,8 @@
 		selectable?: boolean;
 		/** The `rowKey` values of the selected rows. */
 		selected?: unknown[];
+		/** Accessible name of the header checkbox; like the DOM it only ever touches visible rows. */
+		selectAllLabel?: string;
 		/** Shades every other row. */
 		striped?: boolean;
 		surface?: Surface;
@@ -43,6 +45,7 @@
 		pageSize = 5,
 		selectable = false,
 		selected = $bindable([]),
+		selectAllLabel = 'Select all visible rows',
 		striped = false,
 		surface = 'bg-surface',
 		border = 'border',
@@ -71,6 +74,16 @@
 		return out;
 	});
 	const pages = $derived(Math.max(1, Math.ceil(filtered.length / pageSize)));
+	// DOM data-table-tokens.ts dataTableRangeLabel, paginate branch.
+	const rangeLabel = $derived(
+		(() => {
+			const total = filtered.length;
+			if (total === 0) return 'No rows';
+			const start = (Math.min(page, pages) - 1) * pageSize + 1;
+			const end = Math.min(total, Math.min(page, pages) * pageSize);
+			return `${start}–${end} of ${total} ${total === 1 ? 'row' : 'rows'}`;
+		})()
+	);
 	const view = $derived(filtered.slice((Math.min(page, pages) - 1) * pageSize, Math.min(page, pages) * pageSize));
 
 	const allOnPage = $derived(view.length > 0 && view.every((r) => selected.includes(r[rowKey])));
@@ -91,19 +104,12 @@
 		selected = allOnPage ? selected.filter((k) => !keys.includes(k)) : [...new Set([...selected, ...keys])];
 	}
 
-	// The sort table passes its own sortable header cells through the cell
-	// snippet is not needed: Table sorts only via its own header buttons, so we
-	// let Table handle sorting and the Datatable layer adds search + selection +
-	// pagination. The checkbox column prepends a synthetic column.
+	// Table sorts whatever rows it is given, and here it is given one page — so the sort has
+	// to stay here, where it runs over the whole filtered list before the slice. The columns
+	// go to Table unsorted, and the header buttons this component draws drive `toggleSort`.
 	const selectColumn: Column = { key: '__select', label: '', align: 'left' };
-	const tableColumns = $derived(selectable ? [selectColumn, ...columns] : columns);
-
-	function rowCell(row: Record<string, unknown>, col: Column) {
-		if (selectable && col.key === '__select') {
-			return { key: '__select', render: 'checkbox' as const, checked: selected.includes(row[rowKey]), mixed: someOnPage && !selected.includes(row[rowKey]) };
-		}
-		return { key: col.key, render: 'text' as const, value: String(row[col.key] ?? '') };
-	}
+	const plainColumns = $derived(columns.map((c) => ({ ...c, sortable: false })));
+	const tableColumns = $derived(selectable ? [selectColumn, ...plainColumns] : plainColumns);
 </script>
 
 <div class="box gap-sm wfull {textsize} {className}">
@@ -112,7 +118,7 @@
 			<div class="row ycenter gap-sm grow">
 				{#if searchable}
 					<div style="width: 240px;">
-						<SearchInput
+						<SearchField
 							bind:value={query}
 							placeholder={searchPlaceholder}
 							size="h-bs"
@@ -139,26 +145,51 @@
 			{striped}
 			{empty}
 		>
-			{#snippet cell(row, col)}
-				{@const info = rowCell(row, col)}
-				{#if info.render === 'checkbox'}
+			{#snippet headerLabel(col)}
+				{#if col.key === '__select'}
 					<Checkbox
-						checked={info.checked}
-						indeterminate={info.mixed}
+						testid="select-all"
+						checked={allOnPage}
+						indeterminate={someOnPage}
+						aria-label={selectAllLabel}
+						onchange={togglePage}
+					/>
+				{:else if columns.find((c) => c.key === col.key)?.sortable}
+					<button
+						testid={`sort-${col.key}`}
+						class="text-xs weight-600"
+						style="display: flex; align-items: center; gap: 4px; padding: 0; cursor: pointer; background-color: transparent; color: var(--text-secondary, #626462); border: none;"
+						onclick={() => toggleSort(col.key)}
+					>
+						<text>{col.label.toUpperCase()}</text>
+						<text style="font-size: 10.72px;">{sortKey === col.key ? (dir === 1 ? '↑' : '↓') : '↕'}</text>
+					</button>
+				{:else}
+					<text>{col.label.toUpperCase()}</text>
+				{/if}
+			{/snippet}
+			{#snippet cell(row, col)}
+				{#if selectable && col.key === '__select'}
+					<Checkbox
+						testid={`row-${row[rowKey]}`}
+						checked={selected.includes(row[rowKey])}
+						indeterminate={someOnPage && !selected.includes(row[rowKey])}
 						aria-label="Select row"
 						onchange={() => toggleRow(row[rowKey])}
 					/>
 				{:else if cell}
 					{@render cell(row, columns.find((c) => c.key === col.key) ?? col)}
 				{:else}
-					<text>{info.value}</text>
+					<text>{String(row[col.key] ?? '')}</text>
 				{/if}
 			{/snippet}
 		</Table>
 	</div>
-	{#if pages > 1}
+	{#if filtered.length > 0}
 		<div class="row ycenter xbetween gap-sm">
-			<text class="text-xs text-muted">{filtered.length} rows</text>
+			<!-- DOM data-table-tokens.ts dataTableRangeLabel, and DataTablePagination renders on every
+			     filtered result rather than only on a multi-page one (DataTableRoot.svelte:329). -->
+			<text class="text-xs text-muted">{rangeLabel}</text>
 			<Pagination bind:currentPage={page} totalPages={pages} />
 		</div>
 	{/if}

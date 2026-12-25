@@ -1,4 +1,4 @@
-<!-- @component A step-by-step progress indicator for multi-step flows. Ported from ../fractalsvelte-ui navigation/Stepper.svelte — GPUI has no `<span>`, so markers are boxes; the connector lines are one-edge boxes from the border layer. -->
+<!-- @component A step-by-step progress indicator for multi-step flows. Ported from ../fractalsvelte-ui stepper/StepperRoot.svelte (Root + Step/Trigger/Indicator/Content flattened onto a `steps` array). Degrades: there is no `Stepper.Content` panel — this draws markers, connectors and labels only, so step bodies live outside the component; the root's `linear`, `dense`, `connectors`, `disabled`, `loop`, `indicatorSize`/`indicatorShape` and roving arrow keys are absent, as are per-step `completed` and `disabled`. Also: `clickable` only steps backwards (the guard is `i > currentStep`), `value` is renamed `currentStep`, the beads are fixed 32px round boxes, and a bead's `aria-current="step"` never reaches a GPUI node (`aria-label` does). -->
 <script lang="ts" module>
 	import type { Snippet } from 'svelte';
 	export interface StepItem {
@@ -40,6 +40,7 @@
 
 	const statusOf = (i: number): StepStatus => (i < currentStep ? 'completed' : i === currentStep ? 'current' : 'upcoming');
 	const vertical = $derived(orientation === 'vertical');
+	const rows = $derived(steps.map((s, i) => ({ s, i, status: statusOf(i), last: i === steps.length - 1 })));
 
 	function go(i: number) {
 		if (!clickable || i > currentStep) return;
@@ -53,14 +54,13 @@
 {/snippet}
 
 {#snippet marker(s: StepItem, i: number, status: StepStatus)}
-	{@const look = `inline-flex row xcenter ycenter h-lg round shrink-0 ${s.error || status === 'upcoming' ? 'outline' : status === 'current' ? 'primary' : 'secondary'}`}
 	<!-- Only a step you can go back to is a button; the rest are plain markers, not disabled buttons. -->
 	{#if clickable && i < currentStep}
-		<button class={look} aria-label="Go to step {i + 1}: {s.label}" onclick={() => go(i)} style="width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+		<button class={`inline-flex row xcenter ycenter h-lg round shrink-0 ${s.error || status === 'upcoming' ? 'outline' : status === 'current' ? 'primary' : 'secondary'}`} aria-label="Go to step {i + 1}: {s.label}" onclick={() => go(i)} style="width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; cursor: pointer;">
 			{@render glyph(s, i, status)}
 		</button>
 	{:else}
-		<div class={look} aria-label="Step {i + 1}: {s.label}" aria-current={status === 'current' ? 'step' : undefined} style="width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center;">
+		<div class={`inline-flex row xcenter ycenter h-lg round shrink-0 ${s.error || status === 'upcoming' ? 'outline' : status === 'current' ? 'primary' : 'secondary'}`} aria-label="Step {i + 1}: {s.label}" aria-current={status === 'current' ? 'step' : undefined} style="width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center;">
 			{@render glyph(s, i, status)}
 		</div>
 	{/if}
@@ -76,26 +76,24 @@
 {/snippet}
 
 <div role="list" class="{vertical ? 'box' : 'row ytop wfull'} {textsize} {className}" aria-label="Progress">
-	{#each steps as s, i (s.label + i)}
-		{@const status = statusOf(i)}
-		{@const last = i === steps.length - 1}
+	{#each rows as row (row.s.label + row.i)}
 		{#if vertical}
 			<div role="listitem" class="row gap-sm">
 				<div class="box xcenter shrink-0">
-					{@render marker(s, i, status)}
-					{#if !last}
-						<div class="grow py-md {i < currentStep ? 'bl-str' : 'bl-sub'}" aria-hidden="true" style="flex-grow: 1;"></div>
+					{@render marker(row.s, row.i, row.status)}
+					{#if !row.last}
+						<div class="grow py-md {row.i < currentStep ? 'bl-str' : 'bl-sub'}" aria-hidden="true" style="flex-grow: 1;"></div>
 					{/if}
 				</div>
-				<div class="box gap-xs pb-md">{@render text(s, i, status)}</div>
+				<div class="box gap-xs pb-md">{@render text(row.s, row.i, row.status)}</div>
 			</div>
 		{:else}
-			<div role="listitem" class="box gap-sm {last ? '' : 'grow'} min0">
+			<div role="listitem" class="box gap-sm {row.last ? '' : 'grow'} min0">
 				<div class="row ycenter gap-sm">
-					{@render marker(s, i, status)}
-					{#if !last}<div class="grow {i < currentStep ? 'bb-str' : 'bb-sub'}" aria-hidden="true"></div>{/if}
+					{@render marker(row.s, row.i, row.status)}
+					{#if !row.last}<div class="grow {row.i < currentStep ? 'bb-str' : 'bb-sub'}" aria-hidden="true"></div>{/if}
 				</div>
-				<div class="box gap-xs pr-sm">{@render text(s, i, status)}</div>
+				<div class="box gap-xs pr-sm">{@render text(row.s, row.i, row.status)}</div>
 			</div>
 		{/if}
 	{/each}

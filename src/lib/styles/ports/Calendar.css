@@ -1,0 +1,62 @@
+/*
+ * GPUI ports of canonical rules the Calendar family needs. Everything else the
+ * component composes is already vendored: `.box` / `.row` / `.ycenter` / `.xcenter` /
+ * `.xbetween` / `.wrap` / `.grow` / `.min0` / `.wfull` / `.wmax` / `.ta-c` / `.ta-l`,
+ * the `pad-*` / `gap-*` / `px-*` / `py-*` steps, the shape presets (`.modern` /
+ * `.mincurved` / …), the `h-*` ladder (the day squares ride inline px off it, GPUI
+ * has no em), the `text-*` sizes, weights and colours, `.tabular-nums`, `.ghost`
+ * with its `.selected` finish, `.outline`, `.bg-input`, `.bg-overlay`, `.border`,
+ * `.disabled`, `.btn-icon`, `.pointer`, and the `width-*` rungs ported once for the
+ * library in ports/Tooltip.css; the tone fills ride ports/ToggleGroup.css. Both of
+ * those sheets are folded together with this one by the orchestrator at wave close.
+ * What lives here are the panel surface rungs, the active-day marker, the dim and
+ * the unavailable strike, which no vendored sheet carries in a form GPUI can match.
+ */
+
+/* Canonical `.dim` (containers.css: `opacity: 0.5`) — dims the filler days from
+   neighbouring months; same port as ports/RatingGroup.css and
+   ports/InlineEdit.css carry for their families. */
+.dim { opacity: 0.5; }
+
+/* Canonical `Calendar.Root` surface rungs (fractalstyler border-elevation-focus
+   `.elevated` / `.paneled` / `.glass` / `.outlined`): each paints a color-mix'n
+   fill, a box-shadow elevation and a layered border in one rule — GPUI parses none
+   of that, so the rungs are re-expressed as the flat fill + hairline the theme
+   already carries in sRGB (the ports/Popover.css treatment of `.elevated`).
+   `.vacant` paints no box, so the component emits no class for it. */
+.fsui-calendar-elevated {
+  background-color: var(--popover-surface, #ffffff);
+  border: 1px solid var(--popover-border, #e6e0de);
+}
+.fsui-calendar-outlined {
+  background-color: transparent;
+  border: 1px solid var(--border-strong, #cac2bf);
+}
+.fsui-calendar-paneled {
+  background-color: var(--bg-panel, #f6f0ee);
+  border: 1px solid var(--border, #e6e0de);
+}
+/* Canonical `.glass` adds a backdrop blur GPUI has no field for; the rung
+   degrades to the translucent panel fill and hairline. */
+.fsui-calendar-glass {
+  background-color: var(--bg-surface, #fbf5f4);
+  border: 1px solid var(--border, #e6e0de);
+}
+
+/* Canonical focused cell: bits-ui marks the focused day `data-focused` and the
+   vendored focus recipe is a `:focus-visible` outline (`.focus-ring`), which only
+   follows the real focus. GPUI cannot move keyboard focus between elements, so the
+   port's active-date marker (aria-activedescendant model) is a plain class the
+   component toggles; it mirrors the focus-ring outline minus the pseudo-class.
+   Written after `.ghost`'s transparent border in the element's class list so the
+   equal-specificity override lands. */
+.fsui-day-active { border-color: var(--ring, rgba(192, 65, 0, 0.4)); }
+
+/* Canonical invalid marker: bits-ui marks `isDateUnavailable` days with
+   `data-invalid`, an attribute selector GPUI never matches, so the state travels
+   as a class and the strike is ported flat (the decoration text-decoration rules
+   in ports/InlineEdit.css prove the fields parse). */
+.fsui-unavailable {
+  text-decoration-line: line-through;
+  text-decoration-color: var(--text-muted, #817875);
+}

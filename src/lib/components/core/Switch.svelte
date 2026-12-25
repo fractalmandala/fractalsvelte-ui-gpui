@@ -1,4 +1,4 @@
-<!-- @component An on/off toggle switch with label and description. Ported from ../fractalsvelte-ui core/Switch.svelte — GPUI has no switch input and no radial-gradient track, so the pill and knob are drawn (classes in components-gpui.css, geometry inline px since GPUI has no em); state is owned by the caller (checked + onchange). -->
+<!-- @component An on/off toggle switch with label and description. Ported from ../fractalsvelte-ui switch/SwitchRoot.svelte — GPUI has no switch input and no radial-gradient track, so the pill and knob are drawn (classes in components-gpui.css, geometry inline px since GPUI has no em); state is owned by the caller (checked + onchange). Degrades: the knob jumps between ends — GPUI has no transitions, so there is no slide; the DOM radial-gradient track flattens to a solid drawn pill sized in inline px off the height scale (no `em`); `aria-checked`/`aria-invalid`/`aria-disabled` are emitted but never reach a node (attribute ceiling), so state is visual plus `role=switch` only; the track is a focusable div rather than the `<button>` alias, so it carries its own Enter/Space handler (guarded by `disabled`) instead of getting the renderer's click synthesis for free; the DOM form props (`name`, `value`, `required`), Thumb inner content and `ref`/`child` escape hatches are dropped. -->
 <script lang="ts">
 	import type { Size, TextSize } from '../../types.ts';
 
@@ -42,6 +42,16 @@
 		onclick?.();
 		onchange?.(!checked);
 	}
+
+	/** Same shape as Checkbox: the track is a focusable div, so the renderer's Enter/Space click synthesis
+	 *  does not apply and the key has to toggle it here. The keystroke is consumed because it also reaches
+	 *  every listening ancestor. */
+	function on_key(e: { key?: string; preventDefault?: () => void; stopPropagation?: () => void }) {
+		if (e.key !== 'enter' && e.key !== 'space') return;
+		e.preventDefault?.();
+		e.stopPropagation?.();
+		toggle();
+	}
 </script>
 
 <div
@@ -52,6 +62,8 @@
 	aria-invalid={error || undefined}
 	aria-disabled={disabled || undefined}
 	onclick={toggle}
+	onkeydown={on_key}
+	hitbox="self"
 	class="row ytop gap-sm {textsize} {className}"
 >
 	<div

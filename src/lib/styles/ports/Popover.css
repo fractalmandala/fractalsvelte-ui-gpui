@@ -1,0 +1,35 @@
+/*
+ * GPUI ports for the `popover` family (overlay lane). Everything else the flat Popover component
+ * composes is already vendored under src/lib/styles/: the row/box + ta-l + lh15 layout pair, the pad-*
+ * and gap-* steps, the shape presets (modern / mincurved / curved / rect), the h-* heights, the text-*
+ * sizes and colours, .pointer, .weight-500, .btn-icon, .wfull, the button variant fills (outline /
+ * primary / secondary / ghost / ...) and the width-* rungs ported once for the overlay lanes in
+ * ports/Tooltip.css. Nothing here touches a shared sheet; each rule names the canonical rule it ports.
+ * Folded into the entry sheet by the orchestrator at the wave close.
+ */
+
+/* Canonical `Popover.Content` surface recipe: `.elevated` (fractalstyler border-elevation-focus.css)
+   paints a `color-mix`n fill, a `box-shadow` elevation and a hairline border in one rule — GPUI parses
+   none of the mix, the shadow or the layered border, so the rung cannot be vendored as written. The
+   component only ever needs the *result*: an opaque floating card with a quiet edge and its own ink.
+   The theme already carries that triple as mode-aware sRGB (theme.css `--popover-surface` /
+   `--popover-border` / `--popover-ink`, three blocks for the three data-modes), and the fork's Popover
+   primitive reads the same three tokens for its own panel box — so the inner panel div reads them too.
+   An explicit `panelSurface` (`bg-overlay` & friends) replaces this class entirely. */
+.fsui-popover-panel {
+  background-color: var(--popover-surface);
+  border: 1px solid var(--popover-border);
+  color: var(--popover-ink);
+}
+
+/* Canonical `Popover.Overlay` (`.fixed cover z-modal bg-scrim`): unportable, so nothing here draws it.
+   A scrim is a viewport-covering layer, which needs fixed positioning and a `cover` inset pair —
+   AGENTS.md bans both on GPUI, and the anchored layer the primitive builds hangs off a 0x0 dot on the
+   trigger, so there is no full-window box to hang a scrim off. The `overlay` / `overlayForceMount` /
+   `overlayClass` props are accepted and render nothing rather than faking a box the size of the window. */
+
+/* Canonical `Popover.Arrow` (`[data-slot='popover-arrow']`, an svg polygon sized by the `width` /
+   `height` props and filled by the inferred `text-*` colour): unportable for the same reason the
+   tooltip caret is. The caret has to sit outside the panel, pointing back at the trigger, and the only
+   box the primitive exposes is the panel itself (`anchored` owns its placement, and the component cannot
+   add a sibling to it). `arrow` / `arrowWidth` / `arrowHeight` / `arrowTextColor` render nothing. */

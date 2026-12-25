@@ -1,4 +1,4 @@
-<!-- @component A full-width notice strip: tinted by `message`, or plain with coloured text and icon via `messageText`. Ported from ../fractalsvelte-ui display/Banner.svelte — the tint classes use color-mix(), which GPUI cannot compute, so the tint is the tone at low opacity over bg-panel; sizes map to the banner paddings. -->
+<!-- @component A full-width notice strip: tinted by `message`, or plain with coloured text and icon via `messageText`. Degrades: the DOM `open`/`animate`/`sticky` announcement-bar state machine is not ported — `dismissible` unmounts the strip at once (no transitions); `tone`/`title`/`label`/`leading`/`dismissLabel`/`ref` are dropped, the media/action parts collapsing to the `action` snippet; the `color-mix()` tints GPUI cannot compute become flat tone-token fills over bg-panel; `size` maps to a hardcoded px padding table. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from '../core/Icon.svelte';
@@ -68,8 +68,7 @@
 </script>
 
 {#if !closed}
-	<aside
-		role="status"
+	<div role="status"
 		class="banner row ycenter xbetween gap-md wfull {shape === 'rect' ? 'bb' : 'border'} {shape} {textsize} {className}"
 		style="padding: {step.padBlock}px {step.padInline}px; {messageText
 			? ''
@@ -87,5 +86,5 @@
 				</IconButton>
 			{/if}
 		</div>
-	</aside>
+	</div>
 {/if}

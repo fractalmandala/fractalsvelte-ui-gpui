@@ -1,0 +1,13 @@
+/*
+ * GPUI ports of canonical rules the RatingGroup family needs. Everything else
+ * the component uses is already vendored: `.row` / `.box` / `.ycenter` /
+ * `.xcenter` / `.pointer` / `.focus-ring` / `.mincurved` / `.disabled`, the
+ * `gap-*` steps, the `h-*` ladder (the hit-area px ride inline, GPUI has no
+ * em), and the `text-*` colours and tone tints in surfaces.css. What lives here
+ * is the one utility the inactive star tint needs that no vendored sheet
+ * carries.
+ */
+
+/* Canonical `.dim` (containers.css: `opacity: 0.5`) — not vendored in the GPUI
+   sheets; RatingGroup dims every inactive star with it. */
+.dim { opacity: 0.5; }

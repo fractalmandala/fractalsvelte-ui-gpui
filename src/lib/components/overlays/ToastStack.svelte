@@ -1,4 +1,4 @@
-<!-- @component A stack of toasts placed in a screen corner or inline. Ported from ../fractalsvelte-ui overlays/ToastStack.svelte — the floating position uses the fork's `<Portal>` (GPUI has no popover layer); inline is a plain stack. -->
+<!-- @component A stack of toasts placed in a screen corner or inline. Ported from ../fractalsvelte-ui toast/ToastStack.svelte — the floating position uses the fork's `<Portal>` (GPUI has no popover layer); inline is a plain stack. -->
 <script lang="ts" module>
 	import type { MessageText, TextSize } from '../../types.ts';
 

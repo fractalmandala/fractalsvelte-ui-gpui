@@ -1,4 +1,4 @@
-<!-- @component A small label for status or counts, with optional leading dot. Ported from ../fractalsvelte-ui display/Badge.svelte — the dot is a GPUI box, not an inline SVG circle. -->
+<!-- @component A small label for status or counts, with optional leading dot. Degrades: the DOM badge/ contract's `variant`/`tone`/`surface`/`textColor` rungs are not mirrored — this flat port tints only through the `message` class; `ref` is dropped; the dot is a fixed 6px box rather than a scalable inline SVG circle, so it does not track `textsize`. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import type { Message, Size, Shape, TextSize } from '../../types.ts';

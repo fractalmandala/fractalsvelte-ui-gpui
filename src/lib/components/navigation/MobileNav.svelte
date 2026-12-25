@@ -1,4 +1,4 @@
-<!-- @component A slide-in navigation panel for small screens. Ported from ../fractalsvelte-ui navigation/MobileNav.svelte — the native modal drawer is our Portal Modal: Escape, backdrop and the page scrim come with it. -->
+<!-- @component A navigation panel for small screens that opens over the page, built on the core Modal. Ported from ../fractalsvelte-ui mobile-nav/MobileNavRoot.svelte (Root + Trigger + Panel + Link). Degrades: the panel appears at rest — GPUI has no transitions, so the DOM slide-in and its blurred backdrop are gone (flat 45% scrim); the whole `MobileNav.Trigger` part does not exist, the caller draws the hamburger; there is no `Link` part, so nothing tracks an active value or closes on tap. Also absent: the Panel's `width`, `height`, `surface`, `shape`, `pad`, `gap`, `overlay`, `dismissible`, `controller`, `onDismissAttempt` and open/close callbacks, `side` (renamed `position`), and `onOpenChangeComplete` has no animation to complete. -->
 <script lang="ts">
 	import type { TextSize } from '../../types.ts';
 	import type { Snippet } from 'svelte';
@@ -56,8 +56,8 @@
 			<Icon icon={klX} />
 		</button>
 	</div>
-	<nav class="box gap-xs pad-sm grow" aria-label={title || 'Navigation'}>
+	<div role="navigation" class="box gap-xs pad-sm grow" aria-label={title || 'Navigation'}>
 		{@render children?.()}
-	</nav>
+	</div>
 	{#if footer}<div class="box gap-xs pad-sm bt">{@render footer()}</div>{/if}
 </Modal>

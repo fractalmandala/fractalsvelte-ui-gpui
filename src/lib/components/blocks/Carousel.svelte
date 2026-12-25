@@ -1,4 +1,4 @@
-<!-- @component A carousel of slides with next/prev arrows and indicator dots. Ported from ../fractalsvelte-ui blocks/Carousel.svelte — GPUI has no drag-to-scroll momentum, so navigation is the arrows and dots (set draggable={false}; drag support is the mouse move listeners, best-effort). -->
+<!-- @component A carousel of slides with next/prev arrows and indicator dots; slides swap whole (`perView` slices the items) instead of scrolling a reel. Ported from ../fractalsvelte-ui carousel/CarouselRoot.svelte. Degrades: GPUI has no drag-to-scroll momentum or scroll snap, so there is no pointer drag at all — navigation is the arrow buttons and the dots only; the DOM root's `autoplay`, `loop` and arrow-key navigation are not ported; the pip's sliding dot transition (GPUI has no transitions) becomes an instant width step on the active dot; the Track/Slide/Previous/Next/Pips parts and their knobs (slide `width` classes, button variant/shape/tone overrides, `onIndexChange`) collapse into `items`/`slide`/`perView`/`gap`/`shape`. -->
 <script lang="ts" generics="T">
 	import type { Snippet } from 'svelte';
 	import Icon from '../core/Icon.svelte';
@@ -68,13 +68,13 @@
 	{#if items.length > perView}
 		<div class="row xcenter gap-xs">
 			{#each Array.from({ length: maxIndex + 1 }, (_, i) => i) as i (i)}
-				<div
-					role="button"
-					tabindex={0}
+				<button
+					aria-label={`Slide ${i + 1}`}
+					aria-selected={i === index}
 					class="pointer"
 					style="width: {i === index ? 16 : 6}px; height: 6px; border-radius: 3px; background-color: {i === index ? 'var(--theme-color, #497100)' : 'var(--border, #dedede)'}; cursor: pointer;"
 					onclick={() => (index = i)}
-				></div>
+				></button>
 			{/each}
 		</div>
 	{/if}

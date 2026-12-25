@@ -1,4 +1,4 @@
-<!-- @component A label chip, optionally removable, filled with or coloured by a surface, theme or message colour. Ported from ../fractalsvelte-ui display/Tag.svelte — the fill is an inline style (GPUI's var() resolves from the palette, not from an ancestor element, so style:--tag-color cannot carry the colour). -->
+<!-- @component A label chip, optionally removable, filled with or coloured by a surface, theme or message colour. Degrades: the DOM Root+Item+Group contract (`selectable`/`selected`/`onSelectedChange`, `count`, `heading`, `wrap`, `disabled`, `onclick`, `leading`/`trailing`) is not ported — one chip per component; the fill rides an inline `var()` because GPUI resolves custom properties from the palette, not an ancestor, so `style:--tag-color` cannot carry it and the inline style beats `.tag.text-only`; ink comes from a lightness heuristic, not the DOM `tone`. -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Icon from '../core/Icon.svelte';
@@ -48,11 +48,20 @@
 		event.stopPropagation();
 		onremove?.(event);
 	}
+
+	// GPUI resolves var() from the palette rather than from an ancestor, so the chip colour has to be
+	// an inline style — and an inline style beats the sheet's `.tag.text-only` rule. In textOnly mode
+	// the colour therefore moves to `color` here and the fill is cleared explicitly.
+	const boxStyle = $derived(
+		textOnly
+			? `background-color: transparent; color: var(--${variant}, var(--theme-color, #497100));`
+			: `background-color: var(--${variant}, transparent);`
+	);
 </script>
 
 <div
 	class="tag row ycenter gap-xs shrink-0 {size} {shape} {textOnly ? 'text-only' : ink} {textsize} {className}"
-	style="background-color: var(--{variant});"
+	style={boxStyle}
 >
 	{#if icon}<Icon {icon} />{/if}
 	{@render children?.()}
